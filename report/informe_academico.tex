@@ -1,0 +1,463 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{natbib}
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=green!35!black,urlcolor=blue!50!black}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_}
+\makeatother
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.25em}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\safeimage}[4]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{#1}{%
+      \includegraphics[width=#2\textwidth]{#1}%
+    }{%
+      \IfFileExists{report/#1}{%
+        \includegraphics[width=#2\textwidth]{report/#1}%
+      }{%
+        \fbox{%
+          \begin{minipage}{0.88\textwidth}
+            \centering
+            \textbf{IMAGEN PENDIENTE}\par\medskip
+            \textbf{Archivo esperado:} \texttt{\detokenize{#1}}\par\medskip
+            \raggedright\textbf{Descripción científica:} #4
+          \end{minipage}%
+        }%
+      }%
+    }
+    \caption{#3}
+  \end{figure}%
+}
+
+\newcommand{\pendiente}{%
+\begin{quote}\itshape
+Esta sección deberá completarse después de ejecutar el experimento. No se presentan valores simulados como resultados reales.
+\end{quote}}
+
+\IfFileExists{tablas_generadas.tex}{\input{tablas_generadas.tex}}{\input{report/tablas_generadas.tex}}
+
+\title{Modelo basado en agentes para analizar la influencia del comportamiento de las abejas y la distribución de flores en la polinización de un cultivo dioico}
+\author{Proyecto universitario de modelado y simulación\\Autor/a: \rule{7cm}{0.4pt}\\Institución: \rule{6.6cm}{0.4pt}}
+\date{\today}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\Large Universidad / Facultad\par}
+\vspace{2cm}
+{\huge\bfseries Modelo basado en agentes para analizar la influencia del comportamiento de las abejas y la distribución de flores en la polinización de un cultivo dioico\par}
+\vspace{1.5cm}
+{\Large Informe académico\par}
+\vfill
+\begin{tabular}{rl}
+Autor/a: & \rule{8cm}{0.4pt}\\[0.5cm]
+Curso: & \rule{8cm}{0.4pt}\\[0.5cm]
+Docente: & \rule{8cm}{0.4pt}\\[0.5cm]
+Fecha: & \today
+\end{tabular}
+\vfill
+{\small Documento de un modelo pedagógico no calibrado empíricamente para kiwi.}
+\end{titlepage}
+
+\begin{abstract}
+Se propone un modelo basado en agentes (ABM) espacial y estocástico para estudiar la transferencia de polen entre flores masculinas y femeninas de un cultivo dioico. El ambiente es una cuadrícula bidimensional; las flores son entidades estacionarias con fenología y las abejas son agentes móviles con preferencia floral, carga corporal de polen, satisfacción y reglas probabilísticas de visita, cambio de preferencia, acicalamiento y movimiento. La salida principal es el porcentaje de flores femeninas que alcanza un umbral pedagógico de polen recibido. Se compararon cuatro diseños espaciales; además, 500 configuraciones Latin Hypercube Sampling (LHS) se analizaron con el \emph{Partial Rank Correlation Coefficient} (PRCC). La proporción femenina, el acicalamiento, el depósito y el movimiento presentaron los mayores PRCC absolutos. Los valores de polen son unidades relativas y los parámetros base son demostrativos, no estimaciones biológicas exactas.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} modelado basado en agentes; polinización; cultivo dioico; Latin Hypercube Sampling; Partial Rank Correlation Coefficient; análisis de sensibilidad.
+
+\tableofcontents
+\clearpage
+
+\section{Introducción}
+
+La polinización resulta de interacciones repetidas entre plantas, visitantes florales y un paisaje heterogéneo. Muchos cultivos dependen en distinto grado de la polinización animal, aunque dependencia, visita y deposición efectiva no son sinónimos \citep{klein2007,garibaldi2013}. En un cultivo dioico las flores donantes y receptoras están separadas, por lo que el patrón espacial y la secuencia de visitas pueden alterar la transferencia de polen.
+
+Un ABM permite representar flores y abejas como entidades individuales, conservar heterogeneidad y observar una propiedad emergente: la fracción de flores femeninas que supera un umbral de deposición. El trabajo toma como antecedente metodológico el preprint de \citet{broussard2022}, pero construye una implementación estudiantil simplificada e independiente. No reproduce su código, datos, figuras ni resultados.
+
+El término estadístico usado en todo el proyecto es \textbf{Partial Rank Correlation Coefficient (PRCC)}. PRCC cuantifica una relación monotónica entre un parámetro y una salida después de controlar estadísticamente el efecto de los demás parámetros. No se emplean denominaciones como ``Pierce'' o ``P-C''.
+
+\section{Planteamiento del problema}
+
+El éxito de una visita depende de que la flor esté abierta, que la flor femenina sea receptiva, que la abeja transporte polen y que las secuencias de retirada, depósito y pérdida ocurran en un espacio limitado. Cambiar simultáneamente densidad floral, proporción sexual y conducta hace difícil atribuir la salida a un único factor. El problema computacional consiste en representar esos mecanismos de forma trazable, repetir el proceso estocástico y comparar configuraciones sin confundir valores pedagógicos con una calibración agronómica.
+
+La pregunta principal es: \emph{¿Cuáles son los parámetros del cultivo y del comportamiento de las abejas que tienen mayor influencia sobre el porcentaje de flores femeninas adecuadamente polinizadas?}
+
+\section{Justificación}
+
+El modelo reúne los requisitos académicos de agentes individuales, ambiente espacial, estados, reglas probabilísticas, interacción y emergencia. También permite practicar diseño experimental reproducible, invariantes de masa y análisis de sensibilidad global. La utilidad del ejercicio reside en comparar mecanismos y formular hipótesis comprobables; no en emitir recomendaciones de manejo antes de calibrar y validar el modelo. La literatura muestra que la biodiversidad, el paisaje y el comportamiento pueden modificar los servicios de polinización \citep{potts2016,santibanez2022}, lo que justifica una representación espacial explícita.
+
+\section{Preguntas de investigación}
+
+\begin{enumerate}
+\item ¿Cómo cambia la polinización cuando aumenta el número de abejas?\par
+\item ¿Existe un punto a partir del cual agregar más abejas produce beneficios cada vez menores?\par
+\item ¿Cómo afecta la proporción de flores femeninas y masculinas?\par
+\item ¿Qué distribución espacial favorece la transferencia de polen?\par
+\item ¿Influyen más los parámetros del cultivo o los parámetros de comportamiento de las abejas?\par
+\item ¿Cómo afecta la pérdida de polen por acicalamiento?\par
+\item ¿Cómo afecta la movilidad de las abejas entre zonas?\par
+\item ¿Qué parámetros presentan una relación positiva o negativa con la variable de salida?\par
+\end{enumerate}
+
+\section{Objetivos}
+
+\subsection{Objetivo general}
+
+Construir un modelo basado en agentes que represente la interacción entre abejas y flores masculinas y femeninas para analizar el éxito de polinización y determinar, mediante LHS y PRCC, qué parámetros ejercen mayor influencia sobre el porcentaje de flores femeninas adecuadamente polinizadas.
+
+\subsection{Objetivos específicos}
+
+\begin{enumerate}
+\item Representar el cultivo mediante una cuadrícula bidimensional.\par
+\item Implementar flores masculinas y femeninas con fenología.\par
+\item Implementar abejas con movimiento, preferencia y transporte de polen.\par
+\item Definir reglas probabilísticas de selección, visita, cambio, movimiento y pérdida.\par
+\item Comparar cuatro distribuciones espaciales manteniendo composición semejante.\par
+\item Ejecutar y documentar un escenario base.\par
+\item Registrar métricas temporales y finales.\par
+\item Definir límites mínimos y máximos de parámetros.\par
+\item Generar 500 configuraciones por LHS en el modo de evaluación.\par
+\item Permitir réplicas independientes y semillas trazables.\par
+\item Calcular PRCC de manera explícita.\par
+\item Ordenar la influencia por $|\mathrm{PRCC}|$ sin confundir asociación con causalidad.\par
+\item Crear visualizaciones científicas reproducibles.\par
+\item Documentar supuestos, casos límite y limitaciones.\par
+\end{enumerate}
+
+\section{Hipótesis}
+
+Estas proposiciones serán evaluadas; no constituyen resultados anticipados.
+
+\begin{description}
+\item[H1.] Más abejas aumentarán el porcentaje de flores femeninas polinizadas, con posible saturación.
+\item[H2.] Una proporción femenina extrema reducirá el éxito por escasez de donantes masculinos.
+\item[H3.] Diseños intercalados producirán mayor transferencia que un grupo masculino concentrado.
+\item[H4.] Las eficiencias de recogida y depósito tendrán asociaciones positivas con el éxito.
+\item[H5.] La pérdida por acicalamiento tendrá asociación negativa con el éxito.
+\item[H6.] Densidad floral, proporción femenina y número de abejas estarán entre los factores influyentes.
+\end{description}
+
+\section{Fundamentos del modelado basado en agentes}
+
+Un ABM especifica entidades, variables, reglas y calendario; el patrón macroscópico no se impone directamente, sino que se calcula a partir de acciones locales. El protocolo ODD mejora la transparencia y la replicabilidad de esta especificación \citep{grimm2020}. En este proyecto las decisiones aleatorias se producen con un generador controlado y la activación de abejas se permuta en cada tick para reducir sesgos de orden fijo.
+
+La elección de una cuadrícula discreta prioriza claridad y costo computacional. Una celda puede contener varias flores y abejas. El modelo no atribuye cognición avanzada: preferencia y satisfacción son variables de estado que modifican probabilidades, no aprendizaje automático.
+
+\section{Fundamentos biológicos de la polinización}
+
+La visita floral es un requisito conductual, pero la variable mecanística es la deposición de polen compatible. En una planta dioica, la secuencia donante--vector--receptora es esencial. El modelo separa polen disponible en la flor masculina, polen transferible sobre el cuerpo, polen retirado por acicalamiento y polen acumulado en flores femeninas. Esta división permite verificar el balance de masa.
+
+La literatura documenta la importancia de polinizadores silvestres y manejados \citep{garibaldi2013,potts2016}; sin embargo, el presente modelo incluye una sola especie de abeja y no debe extrapolarse a comunidades reales. Las cantidades de polen y el umbral son unidades relativas.
+
+\section{Trabajos relacionados}
+
+El antecedente más próximo modela deposición de polen en un cultivo dioico y analiza manejo y sensibilidad \citep{broussard2022}. Otros ABM representan forrajeo en paisajes explícitos y dinámica de colonias \citep{becher2014,santibanez2022}, mientras que \citet{verrier2021} muestra cómo reglas individuales de información pueden alterar visitas y transferencia a escala comunitaria. Estos trabajos sustentan la elección de agentes y espacio, pero sus resultados no determinan los del modelo estudiantil.
+
+Para el diseño experimental se adopta LHS de \citet{mckay1979}; para la sensibilidad global mediante rangos y correlaciones parciales se sigue la exposición de \citet{marino2008}.
+
+\section{Descripción general del modelo}
+
+La cuadrícula contiene flores estacionarias y abejas móviles. Las flores se actualizan primero. Luego se permuta el orden de abejas; cada una observa candidatas, selecciona una por pesos no negativos, transfiere polen si corresponde, se acicala, puede cambiar preferencia y decide si se mueve. Al finalizar el tick se registran métricas. El horizonte termina en el tick configurado.
+
+\safeimage{images/arquitectura_modelo.png}{0.82}{Arquitectura conceptual del modelo.}{Dibujo original de una cuadrícula con flores masculinas como triángulos azules, femeninas como círculos magenta y abejas como hexágonos. Debe incluir leyenda, polen corporal y flechas de una flor masculina a una abeja y de esta a una femenina. Los ejes representan celdas; no contiene datos. El mensaje es que la transferencia emerge de visitas y movimiento locales. Generación: dibujo original por código o vectorial.}
+
+\section{Protocolo ODD}
+
+\subsection{Overview: propósito, entidades, variables y escalas}
+
+El propósito es explorar cómo composición y patrón espacial del cultivo, abundancia de abejas y reglas de transferencia afectan la salida principal. Las entidades son \texttt{Flower}, \texttt{Bee}, celdas y el modelo global. La escala espacial es una celda abstracta; la temporal es un tick abstracto. No se asignan metros ni minutos porque no existe calibración.
+
+Una flor almacena identificador, posición, sexo, estado fenológico, apertura programada, duración, receptividad, polen producido/disponible/recibido, visitas e indicador de adecuación. Una abeja almacena posición, polen corporal, polen acicalado no transferible, preferencia, satisfacción, intentos fallidos, visitas, distancia, estado y acceso al generador del modelo.
+
+\subsection{Overview: procesos y calendario}
+
+La inicialización valida parámetros, deriva la semilla de ejecución, genera el diseño, programa fenología y ubica abejas. En cada tick: (1) se actualizan flores; (2) se permutan abejas; (3) cada abeja busca, visita, transfiere, se acicala, reconsidera preferencia y se mueve; (4) se calculan métricas. Esta secuencia es parte de la definición y no una decisión accidental de software.
+
+\subsection{Design concepts}
+
+\begin{description}
+\item[Principios básicos.] Transferencia de polen limitada por disponibilidad, receptividad, conducta y proximidad.
+\item[Emergencia.] El porcentaje polinizado, la distribución espacial de polen y la saturación eventual no se fijan directamente.
+\item[Adaptación.] La insatisfacción aumenta la probabilidad de movimiento; no hay evolución.
+\item[Objetivos.] Las abejas no optimizan una función global; los pesos locales representan preferencia y recurso.
+\item[Percepción.] Observan flores abiertas en su celda y, según configuración, candidatas cercanas.
+\item[Interacción.] Flor--abeja mediante visita y transferencia; abeja--ambiente mediante movimiento y disponibilidad.
+\item[Estocasticidad.] Fenología, asignación espacial, orden de activación, selección, cambio y movimiento usan el generador controlado.
+\item[Colectivos.] No hay colonia explícita; la población de abejas es un conjunto estadístico.
+\item[Observación.] Se registran salidas finales, series temporales, visitas, distancia y términos del balance.
+\item[Aprendizaje.] No se representa memoria espacial ni aprendizaje; satisfacción es una regla reactiva.
+\end{description}
+
+\subsection{Details: inicialización, entradas y submodelos}
+
+La configuración base es YAML y los rangos LHS se mantienen en un archivo separado. No existen entradas meteorológicas ni geoespaciales. Los submodelos son fenología, selección ponderada, retirada, depósito, acicalamiento, cambio de preferencia, movimiento, observación y balance de masa. Los bordes son cerrados por defecto y opcionalmente toroidales.
+
+\section{Agentes}
+
+\subsection{Flor}
+
+Los estados mínimos son \texttt{BUD}, \texttt{OPEN} y \texttt{CLOSED}. Para una flor femenina, \texttt{POLLINATED} es un indicador adicional: alcanzar el umbral no cierra la flor, que puede seguir recibiendo polen mientras esté abierta y receptiva.
+
+\safeimage{images/estados_flor.png}{0.78}{Estados y transiciones de una flor.}{Diagrama BUD--OPEN--CLOSED con condiciones temporales. La rama femenina añade el indicador POLLINATED cuando el polen recibido supera el umbral, sin transición inmediata a CLOSED. Cajas, rombos y tramas deben complementar colores. Mensaje: fenología y adecuación son variables distintas. Generación: dibujo original.}
+
+\subsection{Abeja}
+
+Sus estados operativos son \texttt{SEARCHING}, \texttt{VISITING}, \texttt{GROOMING}, \texttt{MOVING} e \texttt{INACTIVE}. La abeja no representa una colonia ni simula energía detallada. La insatisfacción resume visitas fallidas y modifica el movimiento.
+
+\safeimage{images/estados_abeja.png}{0.80}{Estados conductuales de una abeja.}{Diagrama con SEARCHING, VISITING, GROOMING, MOVING e INACTIVE; arcos rotulados con probabilidades, ausencia de candidatas, insatisfacción y retorno a SEARCHING. Debe usar símbolos o estilos de línea además de color. Mensaje: las decisiones son estocásticas y condicionadas. Generación: dibujo original.}
+
+\section{Ambiente}
+
+El espacio base es $20\times20$. La vecindad de Moore ofrece hasta ocho destinos. Cada celda permite consultar flores masculinas abiertas, femeninas receptivas, cerradas, polen disponible, abejas presentes y visitas acumuladas. Un borde cerrado descarta destinos fuera del dominio; el modo toroidal aplica módulo a las coordenadas.
+
+\section{Estados y variables observables}
+
+La separación de estados evita tres errores: visitar botones, depositar en flores no receptivas y cerrar una femenina al alcanzar el umbral. El modelo observa tanto el estado individual como agregados. La tabla~\ref{tab:salidas} distingue la salida primaria de métricas diagnósticas.
+
+\TablaSalidas
+
+\section{Reglas probabilísticas y ecuaciones}
+
+\subsection{Selección de flor}
+
+Para candidata $j$, se construye un peso no negativo
+\begin{equation}
+w_j=w_j^{(\mathrm{preferencia})}w_j^{(\mathrm{recurso})}w_j^{(\mathrm{distancia})}\geq0,
+\qquad
+\Pr(J=j)=\frac{w_j}{\sum_{\ell}w_{\ell}}.
+\end{equation}
+La preferencia favorece el sexo actual; el recurso usa polen disponible para machos y receptividad para hembras; la distancia nunca genera pesos negativos. Si la suma es cero, no se visita y se intenta mover.
+
+\subsection{Recogida, depósito y acicalamiento}
+
+Sea $P_{m,t}$ el polen disponible en una flor masculina, $B_t$ el polen transferible en el cuerpo, $S_t$ el polen almacenado no transferible y $F_{i,t}$ el recibido por una flor femenina. Con fracciones $\rho$, $\delta$ y $\gamma$:
+\begin{align}
+R_t &= \min\{P_{m,t},\max(0,\rho P_{m,t})\}, &
+P_{m,t}^{+}&=P_{m,t}-R_t, & B_t^{+}&=B_t+R_t,\\
+D_t &= \min\{B_t^{+},\max(0,\delta B_t^{+})\}, &
+F_{i,t}^{+}&=F_{i,t}+D_t, & B_t^{++}&=B_t^{+}-D_t,\\
+G_t &= \min\{B_t^{++},\max(0,\gamma B_t^{++})\}, &
+B_{t+1}&=B_t^{++}-G_t, & S_{t+1}&=S_t+G_t.
+\end{align}
+El depósito solo se aplica a una flor femenina abierta y receptiva. El balance esperado, salvo tolerancia de punto flotante, es
+\begin{equation}
+P_{\mathrm{inicial}}=P_{\mathrm{machos}}+P_{\mathrm{cuerpos}}+P_{\mathrm{acicalado}}+P_{\mathrm{hembras}}.
+\end{equation}
+
+\safeimage{images/transferencia_polen.png}{0.88}{Secuencia original de transferencia y pérdida de polen.}{Diagrama secuencial masculina--retirada--cuerpo--femenina--depósito--acicalamiento. Debe rotular rho, delta y gamma, distinguir polen transferible y almacenado y usar unidades relativas. Mensaje: cada flujo está acotado y la masa puede trazarse. Generación: dibujo matemático original.}
+
+\subsection{Éxito individual y agregado}
+
+Para flor femenina $i$ y umbral $\tau$,
+\begin{equation}
+s_i=\mathbb{I}(F_i\geq\tau),\qquad
+Q=\frac{1}{N_f}\sum_{i=1}^{N_f}s_i,\qquad
+Q_{\%}=100Q,
+\end{equation}
+y
+\begin{equation}
+\overline{F}=\frac{1}{N_f}\sum_{i=1}^{N_f}F_i.
+\end{equation}
+Si $N_f=0$, la salida se marca como no definida y se registra el caso; no se divide entre cero ni se sustituye por un éxito artificial.
+
+\subsection{Preferencia y movimiento}
+
+Después de una visita se realizan ensayos Bernoulli con \texttt{p\_switch\_male\_to\_female} o \texttt{p\_switch\_female\_to\_male}. La probabilidad efectiva de movimiento es
+\begin{equation}
+p_{\mathrm{mov}}=\min\left(1,p_0+\alpha d_{\mathrm{norm}}\right),
+\end{equation}
+donde $d_{\mathrm{norm}}\in[0,1]$ resume insatisfacción. Al superar el umbral se fuerza o casi fuerza el movimiento. El destino se elige uniformemente o ponderado por flores abiertas, según configuración.
+
+\section{Secuencia temporal}
+
+Actualizar flores antes que abejas garantiza que todas observen el mismo estado fenológico al inicio de un tick. La permutación de abejas cambia cada tick, aunque se reproduce con la misma semilla. La interacción es secuencial dentro del tick: una visita temprana puede reducir polen para otra abeja. Este detalle representa competencia por recurso y debe considerarse al interpretar réplicas.
+
+\section{Parámetros y condiciones iniciales}
+
+\TablaParametros
+\TablaCondicionesIniciales
+
+Los tiempos de apertura base son medias 150 (masculinas) y 180 (femeninas), con desviación 40 y truncamiento al horizonte. Las duraciones abiertas/receptivas son 400 ticks. Son valores de demostración y no una calibración empírica de \emph{Actinidia}.
+
+\section{Escenarios espaciales}
+
+El diseño no se introduce como dimensión continua de LHS. Se ejecuta como escenario separado para no atribuir orden numérico a categorías. El generador ajusta el conteo sexual para aproximar la proporción global solicitada.
+
+\TablaEscenarios
+
+\safeimage{images/layouts_cultivo.png}{0.95}{Cuatro diseños espaciales comparables.}{Cuatro paneles del mismo tamaño: uniforme, tablero, franjas y grupo concentrado. Machos y hembras se distinguen mediante símbolo y color; X e Y indican celdas y cada panel anota total y proporción femenina. Mensaje: comparar patrón manteniendo composición global semejante. Generación: código original de layouts.}
+
+\section{Implementación en Python}
+
+La implementación se organiza en módulos de agentes, modelo, diseños, configuración, métricas, LHS, PRCC, visualización y ejecución. Se usa Python 3.11 o superior, anotaciones de tipo, validación y \texttt{logging}. Un motor pequeño y transparente es suficiente para la cuadrícula y evita mezclar APIs incompatibles. Todas las decisiones aleatorias reciben el generador de la ejecución.
+
+El lote recibe diccionarios serializables. \texttt{ProcessPoolExecutor} permite \texttt{--workers 1}, un entero o \texttt{auto}; una excepción se captura por ejecución y se registra en \texttt{data/failed\_runs.csv}. Cada fila conserva \texttt{master\_seed}, \texttt{sample\_id}, \texttt{replicate\_id}, \texttt{run\_seed} y \texttt{layout}.
+
+\section{Verificación}
+
+La verificación comprueba reglas locales y propiedades globales. Se incluyen pruebas de apertura/cierre, retirada, depósito, acicalamiento, preferencia, movimiento, diseños, proporción sexual, reproducibilidad, balance, LHS, PRCC, ausencia de NaN bajo condiciones normales y casos sin hembras, machos o abejas.
+
+\TablaVerificacion
+
+La validación biológica queda fuera del alcance mientras no existan datos empíricos independientes. Pasar pruebas demuestra consistencia con la especificación, no realismo del cultivo.
+
+\section{Diseño experimental}
+
+\subsection{Escenario base y réplicas}
+
+Se ejecutan los cuatro diseños con parámetros base y semillas registradas. Para cada diseño se obtiene éxito final, polen medio y distribución, visitas, distancia, curvas temporales y mapa final. Una réplica sirve para demostración reproducible; tres o cinco réplicas reducen ruido en promedios, con mayor costo. Nunca se afirmará que se ejecutó una cantidad no observada.
+
+\subsection{Latin Hypercube Sampling}
+
+LHS divide cada dimensión continua en $n$ estratos y combina una observación de cada estrato por dimensión \citep{mckay1979}. Para dimensión $j$ y estrato permutado $\pi_j(i)$ puede escribirse
+\begin{equation}
+u_{ij}=\frac{\pi_j(i)-1+v_{ij}}{n},\qquad v_{ij}\sim U(0,1),
+\end{equation}
+y el escalado
+\begin{equation}
+x_{ij}=a_j+u_{ij}(b_j-a_j).
+\end{equation}
+Solo los parámetros enteros se redondean. El modo evaluación usa $n=500$ y una réplica por diseño seleccionado. El modo robusto usa tres o cinco réplicas y calcula PRCC sobre la media por configuración. El total planificado es
+\begin{equation}
+N_{\mathrm{runs}}=N_{\mathrm{samples}}N_{\mathrm{replicates}}N_{\mathrm{layouts}}.
+\end{equation}
+
+\TablaRangosLHS
+
+\subsection{Partial Rank Correlation Coefficient}
+
+Sean $X\in\mathbb{R}^{n\times p}$ y $Y$ la salida. Primero se transforman todas las columnas a rangos. Para parámetro $X_j$, se ajustan dos regresiones lineales sobre los rangos de $X_{-j}$:
+\begin{align}
+r_{X_j}&=\operatorname{rank}(X_j)-\widehat{\operatorname{rank}(X_j)\mid\operatorname{rank}(X_{-j})},\\
+r_Y&=\operatorname{rank}(Y)-\widehat{\operatorname{rank}(Y)\mid\operatorname{rank}(X_{-j})}.
+\end{align}
+Entonces
+\begin{equation}
+\mathrm{PRCC}_j=\operatorname{cor}_{\mathrm{Pearson}}(r_{X_j},r_Y).
+\end{equation}
+Con $k=p-1$ variables controladas, el estadístico aproximado es
+\begin{equation}
+t_j=\mathrm{PRCC}_j\sqrt{\frac{n-k-2}{1-\mathrm{PRCC}_j^2}},
+\qquad \nu=n-k-2.
+\end{equation}
+El intervalo de Fisher documentado usa $z=\operatorname{atanh}(r)$, error estándar $1/\sqrt{n-k-3}$ y transformación inversa, o alternativamente bootstrap por filas. Los valores $p$ pueden ajustarse con Benjamini--Hochberg.
+
+Un coeficiente próximo a $+1$ indica asociación monotónica positiva fuerte, próximo a $-1$ negativa fuerte y próximo a cero poca relación monotónica condicional. PRCC no prueba causalidad; un $p$ pequeño no implica importancia biológica. Antes de interpretarlo se revisan dispersiones: saturación o forma de U vulneran la síntesis monotónica y requieren gráficos o análisis complementarios \citep{marino2008}.
+
+\subsection{Interacción entre abejas y proporción femenina}
+
+Se cruzaron $n_{\mathrm{bees}}=5,10,\ldots,60$ y proporción femenina $0.30,0.35,\ldots,0.80$, manteniendo los demás valores base. Se ejecutaron tres réplicas por combinación: 396 corridas en total para el diseño de franjas. El mapa de calor se interpreta descriptivamente y se conserva cada réplica en el CSV.
+
+\section{Resultados}
+
+El 18 de julio de 2026 se ejecutaron cuatro escenarios base, 500 configuraciones LHS con una réplica en el diseño de franjas y 396 corridas del experimento bidimensional. No falló ninguna corrida; las 500 ejecuciones LHS usaron semillas distintas. El máximo error absoluto de balance de polen fue $2.33\times10^{-10}$ unidades relativas, compatible con redondeo numérico.
+
+En los escenarios base, franjas alcanzó 65.00\% de flores femeninas adecuadamente polinizadas, uniforme 62.08\%, tablero 55.42\% y el grupo concentrado 5.00\%. Son observaciones de una semilla por diseño, no intervalos de confianza entre réplicas.
+
+\TablaResultadosBase
+\TablaPRCC
+\TablaComparacionDisenos
+
+\safeimage{images/mapa_polen_final.png}{0.85}{Mapa final de deposición de polen del escenario de franjas ejecutado.}{Mapa con X/Y en celdas, flores femeninas coloreadas por polen recibido en unidades relativas, masculinas con marcador gris y barra de color. Datos: estado final de la corrida base registrada. Mensaje: la deposición presenta heterogeneidad espacial. Generación: código original.}
+
+\safeimage{images/prcc_resultados.png}{0.88}{Forest plot de PRCC para 500 configuraciones LHS.}{Gráfico horizontal con eje de -1 a 1, línea cero, punto e intervalo de confianza de 95\% por parámetro y orden por valor absoluto. Cuadrados distinguen cultivo y círculos conducta. Datos: \texttt{data/prcc\_results.csv}. Mensaje: magnitud, dirección e incertidumbre condicionales. Generación: código original.}
+
+Los PRCC de mayor magnitud fueron proporción femenina ($-0.796$; IC 95\% $[-0.826,-0.761]$), acicalamiento ($-0.718$; $[-0.758,-0.672]$), fracción de depósito ($+0.656$; $[0.603,0.704]$) y movilidad basal ($+0.560$; $[0.497,0.618]$). Total de flores ($+0.235$), abejas ($+0.206$) y retirada ($-0.124$) tuvieron menor magnitud; flores examinadas fue cercano a cero ($+0.022$) y no significativo tras el ajuste. Todos estos valores son asociaciones dentro del dominio LHS del modelo.
+
+\safeimage{images/parameter_scatter_grid.png}{0.98}{Diagnóstico gráfico de monotonicidad.}{Ocho paneles de parámetros frente a porcentaje polinizado con puntos y medias por intervalos. Datos: 500 configuraciones. Mensaje: depósito y movimiento presentan saturación visible, por lo que PRCC debe complementarse con la forma de las curvas. Generación: código original.}
+
+\safeimage{images/paper_fig08_bees_female_ratio.png}{0.90}{Interacción entre abejas y proporción femenina.}{Mapa de calor con contornos rotulados, tres réplicas por celda, eje X de 0.30 a 0.80 y eje Y de 5 a 60 abejas. Mensaje: el aumento inicial de abejas se atenúa y proporciones femeninas altas reducen el porcentaje bajo este escenario. Generación: código original.}
+
+\section{Discusión}
+
+H1 recibió apoyo dentro del modelo: la media factorial aumentó de 30.82\% con cinco abejas a 64.22\% con 30, mientras que entre 35 y 60 osciló aproximadamente entre 65.07\% y 66.53\%. El PRCC positivo de abejas fue moderado y la curva mostró rendimientos decrecientes, de modo que un único coeficiente no describe toda la forma. H2 también fue consistente con las corridas: la proporción femenina tuvo el PRCC negativo de mayor magnitud y el mapa mostró pérdida de éxito hacia 0.80, donde escasean donantes masculinos.
+
+La comparación descriptiva apoya H3: concentrar machos en un extremo produjo 5.00\%, muy por debajo de los otros diseños; franjas fue el mayor en estas semillas. Sin réplicas base no corresponde asignar incertidumbre ni afirmar superioridad general. H4 fue parcial: depósito fue fuertemente positivo, pero retirada resultó débilmente negativa. En esta implementación, retirar más puede agotar donantes tempranos y aumentar polen expuesto al acicalamiento; ese mecanismo debe estudiarse antes de darle interpretación biológica. H5 recibió apoyo por el PRCC negativo del acicalamiento. H6 fue parcial: proporción femenina lideró el ranking, pero acicalamiento, depósito y movimiento superaron a total de flores y abejas.
+
+La significancia estadística refleja 500 configuraciones y no equivale a relevancia agronómica. Los valores son pedagógicos, el umbral es relativo y no existe calibración de cuajado o rendimiento. Por ello, los patrones sirven para priorizar mecanismos y experimentos de campo, no para recomendar una densidad de colmenas o una proporción de cultivares.
+
+\section{Limitaciones}
+
+\TablaLimitaciones
+
+El costo computacional puede limitar réplicas. El redondeo de dimensiones enteras puede producir frecuencias desiguales en valores discretos, aunque conserva límites. La activación secuencial aleatoria representa competencia instantánea y puede diferir de una actualización simultánea. Toda inferencia queda condicionada al espacio de parámetros explorado.
+
+\section{Conclusiones}
+
+El ABM reproducible representó flores individuales, abejas, espacio, fenología, transferencia y pérdida de polen sin violar el balance de masa. En el dominio ensayado, la proporción femenina fue el parámetro con mayor PRCC absoluto, seguida por acicalamiento, depósito y movimiento basal. El experimento factorial mostró beneficio decreciente al aumentar abejas y la comparación de una corrida por diseño mostró una penalización marcada del grupo concentrado. Estas conclusiones describen el modelo simplificado y no constituyen una calibración ni una recomendación para kiwi.
+
+\section{Trabajo futuro}
+
+Después de verificar el modelo se propone calibrar polen y fenología con datos, incorporar clima, varias especies, calidad de polen, memoria de forrajeo y geometría real. La validación deberá reservar datos no usados en calibración. Métodos de sensibilidad para no monotonicidad pueden complementar, no reemplazar, el PRCC solicitado.
+
+\clearpage
+\appendix
+
+\section{Instrucciones de ejecución}
+
+Desde la raíz del proyecto:
+\begin{verbatim}
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+pytest -q
+python -m src.run_single --config config/base_config.yaml
+python scripts/run_base_scenarios.py
+python scripts/run_sensitivity.py --samples 500 --replicates 1 --workers auto
+python scripts/generate_all_figures.py
+\end{verbatim}
+
+Para compilar este informe desde \texttt{report/}:
+\begin{verbatim}
+pdflatex informe_academico.tex
+bibtex informe_academico
+pdflatex informe_academico.tex
+pdflatex informe_academico.tex
+\end{verbatim}
+
+\section{Parámetros completos}
+
+Los parámetros base se encuentran en \texttt{config/base\_config.yaml}; sus límites experimentales están en \texttt{config/parameter\_ranges.yaml}. Esos archivos son la fuente ejecutable. La tabla~\ref{tab:parametros} es documentación y debe mantenerse sincronizada.
+
+\section{Fragmentos esenciales de implementación}
+
+El patrón de actualización conserva cotas y evita polen negativo:
+\begin{verbatim}
+removed = min(flower.available_pollen,
+              max(0.0, removal_fraction * flower.available_pollen))
+flower.available_pollen -= removed
+bee.body_pollen += removed
+
+deposited = min(bee.body_pollen,
+                max(0.0, deposition_fraction * bee.body_pollen))
+bee.body_pollen -= deposited
+female.pollen_received += deposited
+\end{verbatim}
+El código ejecutable completo, las validaciones y las pruebas residen en \texttt{src/} y \texttt{tests/}; el fragmento no reemplaza esos archivos.
+
+\section{Resultados adicionales y trazabilidad}
+
+Se adjuntan \texttt{base\_scenarios.csv}, \texttt{lhs\_samples.csv}, \texttt{raw\_results.csv}, \texttt{aggregated\_results.csv}, \texttt{prcc\_results.csv}, \texttt{failed\_runs.csv} e \texttt{interaction\_bees\_female\_ratio.csv}. Se conservaron parámetros, semillas, fallos y fecha. En el equipo de prueba, cuatro escenarios y figuras tardaron 8.601 s; las 896 corridas de sensibilidad e interacción tardaron 134.533 s con 12 trabajadores; las 29 pruebas tardaron 1.65 s.
+
+\clearpage
+\bibliographystyle{plainnat}
+\IfFileExists{referencias.bib}{\bibliography{referencias}}{\bibliography{report/referencias}}
+
+\end{document}

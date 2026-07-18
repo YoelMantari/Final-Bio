@@ -1,0 +1,40 @@
+# Rangos pedagógicos del experimento Latin Hypercube Sampling.
+n_samples: 500
+parameters:
+  female_proportion:
+    min: 0.30
+    max: 0.80
+    type: float
+  total_flowers:
+    min: 200
+    max: 700
+    type: int
+  n_bees:
+    min: 5
+    max: 60
+    type: int
+  prob_move_base:
+    min: 0.05
+    max: 0.90
+    type: float
+  flowers_examined_per_tick:
+    min: 1
+    max: 12
+    type: int
+  pollen_removal_fraction:
+    min: 0.10
+    max: 0.80
+    type: float
+  pollen_deposition_fraction:
+    min: 0.01
+    max: 0.20
+    type: float
+  grooming_fraction:
+    min: 0.01
+    max: 0.20
+    type: float
+optional_parameters:
+  p_switch_preference:
+    min: 0.01
+    max: 0.40
+    type: float

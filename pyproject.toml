@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bee-pollination-abm"
+version = "1.0.0"
+description = "Modelo basado en agentes para estudiar la polinizacion de un cultivo dioico"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+authors = [{name = "Proyecto universitario interdisciplinario"}]
+dependencies = [
+  "numpy==2.2.3",
+  "pandas==2.3.3",
+  "scipy==1.16.0",
+  "matplotlib==3.10.0",
+  "PyYAML==6.0.2",
+  "tqdm==4.67.1",
+]
+
+[tool.setuptools]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

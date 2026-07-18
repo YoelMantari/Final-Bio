@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Temporary renders and compiler auxiliaries; final PDFs remain versionable.
+tmp/
+output/pdf/*.aux
+output/pdf/*.bbl
+output/pdf/*.blg
+output/pdf/*.log
+output/pdf/*.out
+output/pdf/*.toc
+
+# Short diagnostic batches are not part of the recorded experiment.
+data/smoke_batch/

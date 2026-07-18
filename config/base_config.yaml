@@ -1,0 +1,38 @@
+# Escenario pedagógico de demostración; no constituye una calibración empírica.
+grid_width: 20
+grid_height: 20
+total_flowers: 400
+female_proportion: 0.60
+n_bees: 25
+layout: strip
+simulation_ticks: 800
+
+# Fenología (ticks).
+bloom_mean_male: 150
+bloom_mean_female: 180
+bloom_std_male: 40
+bloom_std_female: 40
+open_duration_male: 400
+open_duration_female: 400
+receptive_duration_female: 400
+
+# Polen en unidades relativas.
+initial_pollen_male: 1000.0
+pollen_removal_fraction: 0.25
+pollen_deposition_fraction: 0.08
+grooming_fraction: 0.04
+pollination_threshold: 100.0
+
+# Comportamiento de las abejas.
+prob_move_base: 0.25
+dissatisfaction_factor: 0.50
+dissatisfaction_threshold: 3
+p_switch_male_to_female: 0.10
+p_switch_female_to_male: 0.10
+preference_weight: 2.0
+flowers_examined_per_tick: 5
+movement_strategy: resource_weighted
+
+# Espacio y reproducibilidad.
+toroidal: false
+seed: 2026

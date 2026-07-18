@@ -1,0 +1,181 @@
+% Tablas compartidas por los dos informes. Las tablas de resultados se
+% actualizan exclusivamente desde archivos CSV producidos por ejecuciones reales.
+
+\newcommand{\codeid}[1]{\nolinkurl{#1}}
+
+\newcommand{\TablaParametros}{%
+\begin{longtable}{p{0.34\textwidth}p{0.13\textwidth}p{0.43\textwidth}}
+\caption{Parámetros pedagógicos del escenario base.}\label{tab:parametros}\\
+\toprule
+Parámetro & Valor base & Interpretación \\
+\midrule
+\endfirsthead
+\toprule Parámetro & Valor base & Interpretación \\
+\midrule
+\endhead
+\codeid{grid_width}, \codeid{grid_height} & 20, 20 & Dimensiones de la cuadrícula (celdas). \\
+\codeid{total_flowers} & 400 & Número total de flores estacionarias. \\
+\codeid{female_proportion} & 0.60 & Fracción objetivo de flores femeninas. \\
+\codeid{n_bees} & 25 & Agentes polinizadores. \\
+\codeid{simulation_ticks} & 800 & Duración discreta. \\
+\codeid{initial_pollen_male} & 1000 & Polen inicial por flor masculina abierta (unidades relativas). \\
+\codeid{pollen_removal_fraction} & 0.25 & Fracción disponible retirada en una visita masculina. \\
+\codeid{pollen_deposition_fraction} & 0.08 & Fracción corporal depositada en una visita femenina efectiva. \\
+\codeid{grooming_fraction} & 0.04 & Fracción corporal retirada por acicalamiento tras la visita. \\
+\codeid{prob_move_base} & 0.25 & Probabilidad basal de movimiento. \\
+\codeid{p_switch_male_to_female} & 0.10 & Probabilidad de cambiar preferencia tras visita masculina. \\
+\codeid{p_switch_female_to_male} & 0.10 & Probabilidad de cambiar preferencia tras visita femenina. \\
+\codeid{pollination_threshold} & 100 & Umbral de adecuación (unidades relativas). \\
+\bottomrule
+\end{longtable}}
+
+\newcommand{\TablaCondicionesIniciales}{%
+\begin{longtable}{p{0.25\textwidth}p{0.65\textwidth}}
+\caption{Condiciones iniciales del modelo.}\label{tab:condiciones}\\
+\toprule Elemento & Condición \\
+\midrule\endfirsthead
+\toprule Elemento & Condición \\
+\midrule\endhead
+Espacio & Cuadrícula $20\times20$, bordes cerrados por defecto; topología toroidal opcional. \\
+Flores & 400 ubicaciones generadas según el diseño; proporción femenina objetivo 0.60; tiempos de apertura acotados al horizonte. \\
+Abejas & 25 posiciones iniciales y preferencias generadas por el único generador controlado por la semilla. \\
+Polen & 1000 unidades relativas por flor masculina; cero en cuerpos, almacenamiento y flores femeninas. \\
+Reloj & $t=0$; las flores se actualizan antes de activar aleatoriamente las abejas en cada tick. \\
+Semilla & Semilla maestra 2026; cada ejecución deriva una semilla con \texttt{SeedSequence}. \\
+\bottomrule
+\end{longtable}}
+
+\newcommand{\TablaRangosLHS}{%
+\begin{longtable}{p{0.32\textwidth}rrp{0.16\textwidth}}
+\caption{Rangos del muestreo Latin Hypercube.}\label{tab:lhs}\\
+\toprule Parámetro & Mínimo & Máximo & Tipo \\
+\midrule\endfirsthead
+\toprule Parámetro & Mínimo & Máximo & Tipo \\
+\midrule\endhead
+\texttt{female\_proportion} & 0.30 & 0.80 & continuo \\
+\texttt{total\_flowers} & 200 & 700 & entero \\
+\texttt{n\_bees} & 5 & 60 & entero \\
+\texttt{prob\_move\_base} & 0.05 & 0.90 & continuo \\
+\texttt{flowers\_examined\_per\_tick} & 1 & 12 & entero \\
+\texttt{pollen\_removal\_fraction} & 0.10 & 0.80 & continuo \\
+\texttt{pollen\_deposition\_fraction} & 0.01 & 0.20 & continuo \\
+\texttt{grooming\_fraction} & 0.01 & 0.20 & continuo \\
+\bottomrule
+\end{longtable}}
+
+\newcommand{\TablaSalidas}{%
+\begin{longtable}{p{0.44\textwidth}p{0.46\textwidth}}
+\caption{Variables de salida.}\label{tab:salidas}\\
+\toprule Variable & Definición \\
+\midrule\endfirsthead
+\toprule Variable & Definición \\
+\midrule\endhead
+\codeid{pollination_success_percentage} & Porcentaje de flores femeninas con polen recibido mayor o igual que el umbral; salida principal para PRCC. \\
+\codeid{mean_pollen_received} & Media de polen recibido por flor femenina (unidades relativas). \\
+\codeid{median_pollen_received} & Mediana de polen recibido por flor femenina. \\
+\codeid{total_pollen_deposited} & Suma depositada en flores femeninas. \\
+\codeid{number_of_pollinated_female_flowers} & Conteo de flores femeninas adecuadamente polinizadas. \\
+\codeid{proportion_of_unvisited_female_flowers} & Fracción de flores femeninas sin visitas. \\
+\codeid{mean_bee_distance} & Distancia acumulada media por abeja (celdas). \\
+\codeid{tick_when_50_percent_pollination_is_reached} & Primer tick que alcanza 50\%; ausente si nunca se alcanza. \\
+\bottomrule
+\end{longtable}}
+
+\newcommand{\TablaEscenarios}{%
+\begin{longtable}{p{0.20\textwidth}p{0.21\textwidth}p{0.49\textwidth}}
+\caption{Escenarios espaciales.}\label{tab:escenarios}\\
+\toprule Opción & Nombre & Regla espacial \\
+\midrule\endfirsthead
+\toprule Opción & Nombre & Regla espacial \\
+\midrule\endhead
+\texttt{uniform} & Mezclado & Sexo asignado probabilísticamente a través de la cuadrícula. \\
+\texttt{checkerboard} & Tablero & Celdas o zonas alternas con predominio masculino y femenino. \\
+\texttt{strip} & Franjas & Franjas masculinas intercaladas entre zonas femeninas. \\
+\texttt{cluster} & Grupo concentrado & Flores masculinas reunidas en una región y femeninas en el resto. \\
+\bottomrule
+\end{longtable}}
+
+\newcommand{\TablaResultadosBase}{%
+\begin{longtable}{p{0.20\textwidth}p{0.20\textwidth}p{0.22\textwidth}p{0.22\textwidth}}
+\caption{Resultados observados de los escenarios base ejecutados.}\label{tab:resultados-base}\\
+\toprule
+Diseño & Éxito (\%) & Polen medio & Visitas totales \\
+\midrule\endfirsthead
+\toprule Diseño & Éxito (\%) & Polen medio & Visitas totales \\
+\midrule\endhead
+uniform & 62.0833 & 253.9734 & 14209.0000 \\
+checkerboard & 55.4167 & 211.6109 & 14633.0000 \\
+strip & 65.0000 & 267.4137 & 14126.0000 \\
+cluster & 5.0000 & 21.9336 & 13778.0000 \\
+\bottomrule
+\end{longtable}}
+
+\newcommand{\TablaPRCC}{%
+\begin{longtable}{p{0.36\textwidth}p{0.13\textwidth}p{0.18\textwidth}p{0.16\textwidth}}
+\caption{Resultados PRCC calculados sobre las medias entre réplicas.}\label{tab:prcc}\\
+\toprule
+Parámetro & PRCC & IC 95\% & p ajustado \\
+\midrule\endfirsthead
+\toprule Parámetro & PRCC & IC 95\% & p ajustado \\
+\midrule\endhead
+strip: female\_proportion & -0.7956 & [-0.826, -0.761] & 0.0000 \\
+strip: grooming\_fraction & -0.7176 & [-0.758, -0.672] & 0.0000 \\
+strip: pollen\_deposition\_fraction & 0.6561 & [0.603, 0.704] & 0.0000 \\
+strip: prob\_move\_base & 0.5604 & [0.497, 0.618] & 0.0000 \\
+strip: total\_flowers & 0.2348 & [0.150, 0.317] & 0.0000 \\
+strip: n\_bees & 0.2065 & [0.120, 0.290] & 0.0000 \\
+strip: pollen\_removal\_fraction & -0.1245 & [-0.210, -0.037] & 0.0065 \\
+strip: flowers\_examined\_per\_tick & 0.0217 & [-0.067, 0.110] & 0.6314 \\
+\bottomrule
+\end{longtable}}
+
+\newcommand{\TablaComparacionDisenos}{%
+\begin{longtable}{p{0.24\textwidth}p{0.12\textwidth}p{0.22\textwidth}p{0.22\textwidth}}
+\caption{Comparación descriptiva de diseños a partir de ejecuciones reales.}\label{tab:comparacion}\\
+\toprule
+Diseño & n & Media (\%) & DE (\%) \\
+\midrule\endfirsthead
+\toprule Diseño & n & Media (\%) & DE (\%) \\
+\midrule\endhead
+uniform & 1.0000 & 62.0833 & -- \\
+checkerboard & 1.0000 & 55.4167 & -- \\
+strip & 1.0000 & 65.0000 & -- \\
+cluster & 1.0000 & 5.0000 & -- \\
+\bottomrule
+\end{longtable}}
+
+\newcommand{\TablaVerificacion}{%
+\begin{longtable}{p{0.31\textwidth}p{0.37\textwidth}p{0.18\textwidth}}
+\caption{Plan de verificación automatizada.}\label{tab:verificacion}\\
+\toprule Propiedad & Criterio & Evidencia esperada \\
+\midrule\endfirsthead
+\toprule Propiedad & Criterio & Evidencia esperada \\
+\midrule\endhead
+Fenología & Apertura y cierre en ticks programados. & prueba unitaria \\
+Transferencia & Retirada, depósito y acicalamiento no negativos. & prueba unitaria \\
+Balance de masa & Diferencia absoluta dentro de tolerancia numérica. & prueba de invariante \\
+Movimiento & Destino en vecindad de Moore y tratamiento correcto del borde. & prueba parametrizada \\
+Diseños & Cuatro diseños y proporción sexual aproximada. & prueba parametrizada \\
+Reproducibilidad & Mismos parámetros y semilla producen las mismas salidas. & prueba de regresión \\
+LHS & Forma, límites y enteros válidos. & prueba estadística \\
+PRCC & Signos correctos en $Y=3X_1-2X_2+\varepsilon$. & prueba sintética \\
+Casos límite & Sin abejas, sin flores femeninas o sin masculinas. & prueba de robustez \\
+\bottomrule
+\end{longtable}}
+
+\newcommand{\TablaLimitaciones}{%
+\begin{longtable}{p{0.27\textwidth}p{0.37\textwidth}p{0.24\textwidth}}
+\caption{Limitaciones y consecuencias interpretativas.}\label{tab:limitaciones}\\
+\toprule Simplificación & Consecuencia & Posible extensión \\
+\midrule\endfirsthead
+\toprule Simplificación & Consecuencia & Posible extensión \\
+\midrule\endhead
+Una especie de abeja & No representa complementariedad ni competencia interespecífica. & Múltiples gremios de visitantes. \\
+Unidades relativas de polen & Impide inferencia directa sobre granos o rendimiento comercial. & Calibración con deposición medida. \\
+Cuadrícula idealizada & Omite geometría, setos y microhábitats reales. & Capas geoespaciales. \\
+Clima ausente & No reproduce interrupciones de vuelo ni cambios fenológicos meteorológicos. & Forzantes climáticos observados. \\
+Reglas conductuales simples & Preferencia y movimiento no incluyen aprendizaje ni memoria espacial. & Modelos de memoria contrastables. \\
+PRCC monotónico & Puede resumir mal saturación o relaciones en U. & Gráficos, estratificación y métodos complementarios. \\
+Umbral pedagógico & ``Adecuadamente polinizada'' no equivale por sí sola a fruto comercial. & Enlace empírico con cuajado y calidad. \\
+\bottomrule
+\end{longtable}}
