@@ -51,28 +51,12 @@ Esta sección deberá completarse después de ejecutar el experimento. No se pre
 \IfFileExists{tablas_generadas.tex}{\input{tablas_generadas.tex}}{\input{report/tablas_generadas.tex}}
 
 \title{Transferencia de polen en un cultivo dioico: un modelo espacial basado en agentes para comparar paisaje y conducta de forrajeo}
-\author{Autor/a: \rule{6cm}{0.4pt}\\Afiliación: \rule{5.7cm}{0.4pt}}
+\author{Yoel Mantari Sairitupac\\Universidad Nacional de Ingeniería\\Curso: Biología Computacional\\Docente y encargado del curso: JOSE LUIS SEGOVIA JUAREZ}
 \date{\today}
 
 \begin{document}
 
 \maketitle
-
-\begin{center}
-\fbox{\begin{minipage}{0.90\textwidth}
-\textbf{Declaración de independencia.} El presente trabajo es una implementación académica independiente, inspirada metodológicamente en Broussard et al. (2022). No reproduce su código, figuras, datos ni resultados.
-\end{minipage}}
-\end{center}
-
-\section*{Highlights}
-
-\begin{itemize}
-\item Un ABM estudiantil representa fenología floral, visitas y conservación de polen en una cuadrícula.
-\item Cuatro diseños espaciales se comparan como escenarios categóricos separados.
-\item Ocho parámetros se muestrean con LHS y se analizan mediante el coeficiente PRCC.
-\item Semillas, réplicas, fallos y balance de masa forman parte de la trazabilidad.
-\item Se ejecutaron 500 configuraciones LHS y 396 corridas factoriales sin fallos.
-\end{itemize}
 
 \begin{abstract}
 Se presenta un modelo basado en agentes para examinar deposición de polen en un cultivo dioico simplificado. Flores masculinas y femeninas ocupan una cuadrícula; abejas individuales seleccionan flores mediante pesos, retiran polen, lo transportan, depositan una fracción en flores femeninas receptivas y pierden otra por acicalamiento. Se compararon diseños uniforme, tablero, franjas y grupo masculino concentrado. La incertidumbre se exploró con 500 combinaciones Latin Hypercube Sampling (LHS); la salida central fue el porcentaje de flores femeninas que superó un umbral de polen relativo. El \emph{Partial Rank Correlation Coefficient} (PRCC) identificó como asociaciones de mayor magnitud la proporción femenina, el acicalamiento, el depósito y la movilidad basal. Un factorial adicional mostró beneficios decrecientes al aumentar abejas. La organización metodológica toma inspiración del preprint de \citet{broussard2022}; el modelo, la redacción, las figuras y los resultados son propios.
@@ -118,6 +102,40 @@ La descripción sigue ODD: propósito y entidades; conceptos de diseño; inicial
 En cada tick: (1) se actualiza la fenología; (2) se permuta el orden de abejas; (3) cada abeja busca candidatas abiertas; (4) se calcula una elección ponderada; (5) se ejecuta retirada o depósito; (6) se aplica acicalamiento; (7) se evalúan satisfacción y preferencia; (8) se decide movimiento; y (9) se registran métricas. La secuencia termina al llegar al horizonte.
 
 \safeimage{images/paper_fig03_model_logic.png}{0.92}{Lógica temporal completa del modelo.}{Flujo desde inicialización hasta final: actualización floral, activación aleatoria, selección, visita, transferencia, acicalamiento, movimiento, métricas y criterio de fin. Cajas para procesos, rombos para decisiones y flechas numeradas. Mensaje: el calendario es explícito y reproducible. Generación: dibujo original.}
+
+La ejecución puede observarse mediante una ventana animada de Matplotlib. Para
+documentar esa dinámica sin convertir el informe en una secuencia exhaustiva,
+la Figura~\ref{fig:animacion-paper} selecciona el estado inicial, dos cortes
+intermedios y el estado final de la corrida base con semilla 2026. Las capturas
+se exportan desde el mismo código que actualiza la animación.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/animation_tick_000.png}
+    {\small (a) Tick 0: 0.00\%.}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/animation_tick_200.png}
+    {\small (b) Tick 200: 17.50\%.}
+  \end{minipage}
+
+  \vspace{0.25em}
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/animation_tick_400.png}
+    {\small (c) Tick 400: 53.33\%.}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/animation_tick_800.png}
+    {\small (d) Tick 800: 62.08\%.}
+  \end{minipage}
+  \caption{Cuatro momentos de la visualización animada: inicio, progresión intermedia y estado final. El color verde identifica flores femeninas que superaron el umbral relativo de polen.}
+  \label{fig:animacion-paper}
+\end{figure}
 
 \subsection{Actualización de flores}
 
@@ -184,7 +202,7 @@ LHS estratifica cada dimensión sin requerir el producto cartesiano de todos los
 u_{ij}=\frac{\pi_j(i)-1+v_{ij}}{n},\quad v_{ij}\sim U(0,1),\qquad
 x_{ij}=a_j+u_{ij}(b_j-a_j).
 \end{equation}
-Se generan 500 muestras en modo evaluación, se redondean solo los parámetros enteros y se asigna \texttt{sample\_id}. En modo robusto, tres o cinco réplicas reducen ruido, pero aumentan el número total de corridas a muestras por réplicas por diseños. No se afirma que dicho total fue ejecutado hasta disponer de archivos y tiempos.
+Se generaron 500 muestras, se redondearon solo los parámetros enteros y se asignó \texttt{sample\_id}. La ejecución robusta empleó tres réplicas por configuración: 1500 corridas en franjas, cada una con semilla hija distinta. PRCC se estimó sobre la media de las tres réplicas.
 
 \TablaRangosLHS
 
@@ -207,35 +225,36 @@ PRCC resume asociaciones monotónicas condicionales, no causalidad. Antes de int
 
 \subsection{Comportamiento del modelo base}
 
-Se ejecutó una corrida por diseño con semillas hijas registradas. Franjas alcanzó 65.00\% de flores femeninas adecuadamente polinizadas, uniforme 62.08\%, tablero 55.42\% y grupo concentrado 5.00\%. Los errores absolutos de balance fueron menores o iguales que $5.82\times10^{-11}$ unidades relativas. Al tratarse de una réplica por diseño, estas diferencias son descriptivas.
+Se ejecutaron 20 bloques de semillas comunes para cada diseño. La media (IC 95\%) fue 63.52\% [61.89, 65.15] para uniforme, 60.19\% [57.84, 62.53] para tablero, 62.13\% [60.43, 63.82] para franjas y 8.29\% [7.03, 9.55] para grupo concentrado. El máximo error absoluto de balance fue $8.74\times10^{-11}$ unidades relativas.
 
 \TablaResultadosBase
+\TablaComparacionesPareadas
 
 \subsection{Parámetros relacionados con las plantas}
 
-La proporción femenina presentó el PRCC de mayor magnitud: $-0.796$ (IC 95\% $[-0.826,-0.761]$). El total de flores fue positivo y menor: $+0.235$ ($[0.150,0.317]$). Estos resultados corresponden al intervalo 0.30--0.80 y al diseño de franjas; no se infiere un óptimo por analogía con \citet{broussard2022}.
+La proporción femenina presentó el PRCC de mayor magnitud: $-0.799$ (IC 95\% $[-0.829,-0.765]$). El total de flores fue positivo y menor: $+0.220$ ($[0.134,0.302]$). Estos resultados corresponden al intervalo 0.30--0.80 y al diseño de franjas; no se infiere un óptimo por analogía con \citet{broussard2022}.
 
 \subsection{Parámetros relacionados con el polinizador}
 
-Acicalamiento fue negativo ($-0.718$), depósito positivo ($+0.656$) y movimiento basal positivo ($+0.560$). El número de abejas fue positivo pero moderado ($+0.206$); retirada fue débilmente negativa ($-0.124$), y flores examinadas fue $+0.022$, con intervalo que cruzó cero. La forma por intervalos mostró saturación para depósito y movimiento, de modo que el signo de PRCC no basta para describir las respuestas.
+Acicalamiento fue negativo ($-0.727$), depósito positivo ($+0.657$) y movimiento basal positivo ($+0.586$). El número de abejas fue positivo pero moderado ($+0.256$); retirada fue débilmente negativa ($-0.126$), y flores examinadas fue $+0.024$, con intervalo que cruzó cero. La forma por intervalos mostró saturación para depósito y movimiento, de modo que el signo de PRCC no basta para describir las respuestas.
 
 \subsection{Configuración del cultivo}
 
-El grupo masculino concentrado produjo el menor resultado base y la mayor distancia media por abeja (614.90 celdas acumuladas frente a 432.72--454.34 en los otros diseños). Una corrida por diseño no permite atribuir significancia; el patrón es consistente con una limitación espacial que debe replicarse y calibrarse.
+El grupo masculino concentrado produjo el menor resultado. En contrastes pareados, quedó entre 51.90 y 55.23 puntos por debajo de los otros diseños, con intervalos alejados de cero tras ajuste múltiple. Uniforme superó a tablero por 3.33 puntos [1.03, 5.64], mientras que uniforme--franjas y franjas--tablero no fueron significativos; el orden de sus medias no debe confundirse con superioridad general.
 
 \TablaComparacionDisenos
 
 \subsection{Variación entre réplicas}
 
-Las tres réplicas de cada una de las 132 combinaciones factoriales permitieron estimar la precisión acumulada. La mediana del error estándar pasó de 2.08 puntos porcentuales con dos réplicas a 1.99 con tres; los intervalos intercuartílicos se superponen ampliamente, por lo que la evidencia de mejora es modesta.
+Las tres réplicas de cada una de las 500 configuraciones LHS permitieron estimar la precisión acumulada. La mediana del error estándar pasó de 1.56 puntos porcentuales con dos réplicas a 1.54 con tres; los intervalos intercuartílicos fueron [0.66, 2.93] y [0.91, 2.45], respectivamente. La tercera réplica reduce la cola superior, pero la ganancia mediana es pequeña y heterogénea.
 
-\safeimage{images/paper_fig05_replicates.png}{0.86}{Precisión observada al aumentar de dos a tres réplicas.}{Eje X: número acumulado de réplicas; eje Y: error estándar del porcentaje, resumido mediante mediana e intervalo intercuartílico entre 132 combinaciones. Datos: corridas registradas. Mensaje: tres réplicas reducen levemente la mediana, con heterogeneidad. Generación: código original.}
+\safeimage{images/paper_fig05_replicates.png}{0.86}{Precisión observada al aumentar de dos a tres réplicas.}{Eje X: número acumulado de réplicas; eje Y: error estándar del porcentaje, resumido mediante mediana e intervalo intercuartílico entre 500 configuraciones LHS. Datos: corridas registradas. Mensaje: tres réplicas reducen la cola superior, con mejora mediana pequeña. Generación: código original.}
 
 \subsection{Estabilidad del análisis de sensibilidad}
 
-No se ejecutó un estudio separado con 64, 128 y 256 muestras. Por honestidad, la figura siguiente permanece como marcador y no se afirma convergencia del PRCC.
+Se realizaron 50 submuestras sin reemplazo para 64, 128 y 256 configuraciones, más la estimación completa para 500. Los cuatro parámetros dominantes conservaron signo y orden mediano, y sus intervalos intercuartílicos se estrecharon con el tamaño. Este es un diagnóstico interno del LHS existente, no una prueba con LHS independientes ni una demostración de convergencia universal.
 
-\safeimage{images/paper_fig06_prcc_stability.png}{0.88}{Estabilidad de PRCC con el tamaño LHS; figura condicionada a ejecuciones reales.}{Eje X: 64, 128, 256 y 500 muestras; eje Y: PRCC; una línea y símbolo por parámetro, con incertidumbre cuando se estime. No atribuir estabilidad antes de observarla. Datos: análisis repetidos. Mensaje: valorar convergencia. Generación: código.}
+\safeimage{images/paper_fig06_prcc_stability.png}{0.88}{Estabilidad observada del PRCC con el tamaño de submuestra.}{Eje X: 64, 128, 256 y 500 configuraciones; eje Y: PRCC; mediana e intervalo intercuartílico de 50 submuestras para los tres tamaños menores y estimación completa para 500. Datos: \texttt{data/prcc\_stability.csv}. Mensaje: estabilidad interna del ranking dominante, no validación externa.}
 
 \TablaPRCC
 
@@ -249,11 +268,15 @@ La media sobre proporciones femeninas aumentó de 30.82\% con cinco abejas a 64.
 
 \subsection{Comparación de diseños}
 
-\safeimage{images/paper_fig09_layout_comparison.png}{0.88}{Comparación descriptiva de los cuatro diseños base.}{Barras para uniforme, tablero, franjas y grupo concentrado; X: diseño, Y: éxito de polinización en porcentaje. Datos: una corrida por diseño, por lo que no se muestran intervalos entre réplicas. Mensaje: fuerte penalización del grupo concentrado en las semillas ejecutadas. Generación: código original.}
+\safeimage{images/paper_fig09_layout_comparison.png}{0.88}{Comparación pareada de los cuatro diseños base.}{Puntos de 20 réplicas, medias e IC 95\%, con líneas tenues que unen cada bloque de semilla común. X: diseño; Y: éxito de polinización. Mensaje: fuerte penalización del grupo concentrado y solapamiento entre varios diseños restantes. Generación: código original.}
 
 \section{Discusión}
 
-La verificación informática fue satisfactoria: 29 pruebas pasaron, no hubo fallos en 896 corridas experimentales y la masa se conservó dentro de $2.33\times10^{-10}$. Eso demuestra consistencia de la implementación, no validez biológica. Los patrones simulados priorizan composición sexual, acicalamiento, depósito y movimiento, y muestran saturación de abejas; los contrastes con estudios previos contextualizan mecanismos, pero una coincidencia no valida el modelo.
+La verificación informática fue satisfactoria: 35 pruebas pasaron, no hubo fallos observados en las 1976 corridas registradas y la masa se conservó dentro de $1.75\times10^{-10}$. Eso demuestra consistencia de la implementación, no validez biológica. Los patrones simulados priorizan composición sexual, acicalamiento, depósito y movimiento, y muestran saturación de abejas; los contrastes con estudios previos contextualizan mecanismos, pero una coincidencia no valida el modelo.
+
+\subsection{Preparación para calibración y validación externa}
+
+La procedencia de parámetros y las unidades pendientes se documentan en \path{config/parameter_provenance.yaml}. Una plantilla de observaciones y un programa de validación emparejan tratamiento, bloque y réplica, agregan predicciones y calculan MAE, RMSE, sesgo, correlaciones y $R^2$ predictivo. No se incluyeron filas inventadas y, por tanto, no se reporta desempeño empírico. La mejora consiste en hacer falsable el siguiente paso, no en atribuir al modelo una validez que aún no posee.
 
 \subsection{Interpretación biológica}
 
@@ -271,7 +294,7 @@ Además, PRCC depende del dominio muestreado y supone monotonicidad aproximada. 
 
 \section{Conclusión}
 
-La implementación integró paisaje, agentes, conducta probabilística y flujos conservativos en un experimento reproducible. En 500 configuraciones de franjas, proporción femenina, acicalamiento, depósito y movimiento tuvieron los mayores PRCC absolutos. El factorial mostró rendimientos decrecientes con más abejas y la corrida base concentrada fue la menos efectiva. Estas son propiedades del sistema pedagógico ejecutado, no valores empíricos de kiwi ni recomendaciones de manejo.
+La implementación integró paisaje, agentes, conducta probabilística y flujos conservativos en un experimento reproducible. En 500 configuraciones de franjas con tres réplicas, proporción femenina, acicalamiento, depósito y movimiento tuvieron los mayores PRCC absolutos y conservaron su orden en el diagnóstico por submuestras. El factorial mostró rendimientos decrecientes con más abejas y 20 bloques confirmaron que el diseño concentrado fue el menos efectivo, sin separar de forma concluyente uniforme y franjas. Estas son propiedades del sistema pedagógico ejecutado, no valores empíricos de kiwi ni recomendaciones de manejo.
 
 \section{Material suplementario}
 
@@ -283,15 +306,17 @@ La implementación integró paisaje, agentes, conducta probabilística y flujos 
 
 \subsection{Archivos de trazabilidad}
 
-El lote genera \texttt{data/lhs\_samples.csv}, \texttt{data/raw\_results.csv}, \texttt{data/aggregated\_results.csv}, \texttt{data/prcc\_results.csv} y \texttt{data/failed\_runs.csv}. Los escenarios generan \texttt{data/base\_scenarios.csv}; el experimento bidimensional genera \texttt{data/interaction\_bees\_female\_ratio.csv}. Cada registro conserva identificadores, diseño y semilla.
+El lote genera muestras, resultados crudos y agregados, PRCC, estabilidad y registro de fallos en \path{data/}. Los escenarios añaden \path{base_scenarios.csv} y \path{layout_pairwise_comparisons.csv}; el factorial añade \path{interaction_bees_female_ratio.csv}. La plantilla empírica y la procedencia de parámetros quedan versionadas sin inventar observaciones. Cada registro simulado conserva identificadores, diseño y semilla.
 
 \subsection{Reproducción}
 
 \begin{verbatim}
 pytest -q
 python -m src.run_single --config config/base_config.yaml
-python scripts/run_base_scenarios.py
-python scripts/run_sensitivity.py --samples 500 --replicates 1 --workers auto
+python scripts/run_base_scenarios.py --replicates 20 --master-seed 2026
+python scripts/run_layout_analysis.py
+python scripts/run_sensitivity.py --replicates 3 --workers auto
+python scripts/run_prcc_stability.py --resamples 50
 python scripts/generate_all_figures.py
 \end{verbatim}
 

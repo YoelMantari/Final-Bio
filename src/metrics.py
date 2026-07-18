@@ -64,6 +64,10 @@ def calculate_metrics(model: "PollinationModel") -> dict[str, Any]:
         "number_of_female_flowers": female_count,
         "number_of_male_flowers": male_count,
         "number_of_pollinated_female_flowers": int(pollinated),
+        # A finite numerical placeholder keeps batch files rectangular, while
+        # this flag preserves the scientific distinction between 0% and an
+        # undefined percentage when there are no female flowers.
+        "pollination_success_defined": bool(female_count > 0),
         "pollination_success": float(success),
         "pollination_success_percentage": float(100.0 * success),
         "mean_pollen_received": float(pollen_received.mean()) if female_count else 0.0,

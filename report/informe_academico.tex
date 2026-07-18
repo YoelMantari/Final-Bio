@@ -53,23 +53,24 @@ Esta sección deberá completarse después de ejecutar el experimento. No se pre
 \IfFileExists{tablas_generadas.tex}{\input{tablas_generadas.tex}}{\input{report/tablas_generadas.tex}}
 
 \title{Modelo basado en agentes para analizar la influencia del comportamiento de las abejas y la distribución de flores en la polinización de un cultivo dioico}
-\author{Proyecto universitario de modelado y simulación\\Autor/a: \rule{7cm}{0.4pt}\\Institución: \rule{6.6cm}{0.4pt}}
+\author{Yoel Mantari Sairitupac\\Universidad Nacional de Ingeniería\\Biología Computacional\\Docente y encargado del curso: JOSE LUIS SEGOVIA JUAREZ}
 \date{\today}
 
 \begin{document}
 
 \begin{titlepage}
 \centering
-{\Large Universidad / Facultad\par}
+{\Large Universidad Nacional de Ingeniería\par}
 \vspace{2cm}
 {\huge\bfseries Modelo basado en agentes para analizar la influencia del comportamiento de las abejas y la distribución de flores en la polinización de un cultivo dioico\par}
 \vspace{1.5cm}
 {\Large Informe académico\par}
 \vfill
 \begin{tabular}{rl}
-Autor/a: & \rule{8cm}{0.4pt}\\[0.5cm]
-Curso: & \rule{8cm}{0.4pt}\\[0.5cm]
-Docente: & \rule{8cm}{0.4pt}\\[0.5cm]
+Autor: & Yoel Mantari Sairitupac\\[0.5cm]
+Curso: & Biología Computacional\\[0.5cm]
+Docente y encargado del curso: & JOSE LUIS SEGOVIA JUAREZ\\[0.5cm]
+Universidad: & Universidad Nacional de Ingeniería\\[0.5cm]
 Fecha: & \today
 \end{tabular}
 \vfill
@@ -77,7 +78,7 @@ Fecha: & \today
 \end{titlepage}
 
 \begin{abstract}
-Se propone un modelo basado en agentes (ABM) espacial y estocástico para estudiar la transferencia de polen entre flores masculinas y femeninas de un cultivo dioico. El ambiente es una cuadrícula bidimensional; las flores son entidades estacionarias con fenología y las abejas son agentes móviles con preferencia floral, carga corporal de polen, satisfacción y reglas probabilísticas de visita, cambio de preferencia, acicalamiento y movimiento. La salida principal es el porcentaje de flores femeninas que alcanza un umbral pedagógico de polen recibido. Se compararon cuatro diseños espaciales; además, 500 configuraciones Latin Hypercube Sampling (LHS) se analizaron con el \emph{Partial Rank Correlation Coefficient} (PRCC). La proporción femenina, el acicalamiento, el depósito y el movimiento presentaron los mayores PRCC absolutos. Los valores de polen son unidades relativas y los parámetros base son demostrativos, no estimaciones biológicas exactas.
+Se propone un modelo basado en agentes (ABM) espacial y estocástico para estudiar la transferencia de polen entre flores masculinas y femeninas de un cultivo dioico. El ambiente es una cuadrícula bidimensional; las flores son entidades estacionarias con fenología y las abejas son agentes móviles con preferencia floral, carga corporal de polen, satisfacción y reglas probabilísticas de visita, cambio de preferencia, acicalamiento y movimiento. La salida principal es el porcentaje de flores femeninas que alcanza un umbral pedagógico de polen recibido. Se compararon cuatro diseños mediante 20 bloques pareados; además, 500 configuraciones Latin Hypercube Sampling (LHS), con tres réplicas cada una, se analizaron con el \emph{Partial Rank Correlation Coefficient} (PRCC) y submuestreo de estabilidad. La proporción femenina, el acicalamiento, el depósito y el movimiento presentaron los mayores PRCC absolutos. Los valores de polen son unidades relativas y los parámetros base son demostrativos, no estimaciones biológicas exactas.
 \end{abstract}
 
 \noindent\textbf{Palabras clave:} modelado basado en agentes; polinización; cultivo dioico; Latin Hypercube Sampling; Partial Rank Correlation Coefficient; análisis de sensibilidad.
@@ -190,6 +191,43 @@ Una flor almacena identificador, posición, sexo, estado fenológico, apertura p
 
 La inicialización valida parámetros, deriva la semilla de ejecución, genera el diseño, programa fenología y ubica abejas. En cada tick: (1) se actualizan flores; (2) se permutan abejas; (3) cada abeja busca, visita, transfiere, se acicala, reconsidera preferencia y se mueve; (4) se calculan métricas. Esta secuencia es parte de la definición y no una decisión accidental de software.
 
+La implementación incluye una visualización animada reproducible. Su punto de
+entrada es \texttt{show\_live\_}\allowbreak\texttt{simulation.py}. La
+Figura~\ref{fig:secuencia-animada}
+resume cuatro cuadros de la corrida base con diseño de franjas y semilla 2026.
+Los triángulos representan flores masculinas, los círculos flores femeninas y
+las cruces las abejas; el verde identifica flores femeninas que superaron el
+umbral pedagógico. La curva de la derecha se construye durante la misma
+ejecución, no mediante datos reconstruidos posteriormente.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/animation_tick_000.png}
+    {\small (a) Tick 0: estado inicial, 0.00\%.}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/animation_tick_200.png}
+    {\small (b) Tick 200: 42 de 240 flores, 17.50\%.}
+  \end{minipage}
+
+  \vspace{0.25em}
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/animation_tick_400.png}
+    {\small (c) Tick 400: 128 de 240 flores, 53.33\%.}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/animation_tick_800.png}
+    {\small (d) Tick 800: 149 de 240 flores, 62.08\%.}
+  \end{minipage}
+  \caption{Secuencia representativa de la visualización animada de una corrida real. Los cuadros intermedios muestran la acumulación espacial de flores polinizadas y la curva temporal hasta el estado final.}
+  \label{fig:secuencia-animada}
+\end{figure}
+
 \subsection{Design concepts}
 
 \begin{description}
@@ -275,7 +313,7 @@ y
 \begin{equation}
 \overline{F}=\frac{1}{N_f}\sum_{i=1}^{N_f}F_i.
 \end{equation}
-Si $N_f=0$, la salida se marca como no definida y se registra el caso; no se divide entre cero ni se sustituye por un éxito artificial.
+Si $N_f=0$, se registra el auxiliar numérico 0 junto con \texttt{pollination\_success\_defined=False}; así no se divide entre cero y el valor no puede confundirse con un fracaso observado entre flores femeninas existentes.
 
 \subsection{Preferencia y movimiento}
 
@@ -316,13 +354,13 @@ La verificación comprueba reglas locales y propiedades globales. Se incluyen pr
 
 \TablaVerificacion
 
-La validación biológica queda fuera del alcance mientras no existan datos empíricos independientes. Pasar pruebas demuestra consistencia con la especificación, no realismo del cultivo.
+La validación biológica efectiva queda pendiente mientras no existan datos empíricos independientes. Para hacerla ejecutable y auditable, \texttt{config/parameter\_provenance.yaml} separa parámetros pedagógicos de mediciones requeridas, \texttt{data/field\_observations\_template.csv} define el contrato de datos y \texttt{scripts/validate\_field\_data.py} calcula MAE, RMSE, sesgo, correlaciones y $R^2$ predictivo. El programa rechaza una plantilla vacía: disponer del procedimiento mejora la preparación metodológica, pero no sustituye la evidencia de campo. Pasar pruebas demuestra consistencia con la especificación, no realismo del cultivo.
 
 \section{Diseño experimental}
 
 \subsection{Escenario base y réplicas}
 
-Se ejecutan los cuatro diseños con parámetros base y semillas registradas. Para cada diseño se obtiene éxito final, polen medio y distribución, visitas, distancia, curvas temporales y mapa final. Una réplica sirve para demostración reproducible; tres o cinco réplicas reducen ruido en promedios, con mayor costo. Nunca se afirmará que se ejecutó una cantidad no observada.
+Se ejecutaron los cuatro diseños con 20 semillas hijas comunes. Cada semilla es un bloque y se aplica a las cuatro geometrías, lo que controla parte de la variación estocástica al comparar diseños. Se estimaron medias e IC 95\%; las seis diferencias pareadas se evaluaron mediante prueba $t$ pareada, IC de la diferencia, tamaño de efecto $d_z$ y corrección Benjamini--Hochberg. Esta inferencia compara el modelo bajo las semillas y parámetros registrados; no demuestra superioridad agronómica.
 
 \subsection{Latin Hypercube Sampling}
 
@@ -334,10 +372,11 @@ y el escalado
 \begin{equation}
 x_{ij}=a_j+u_{ij}(b_j-a_j).
 \end{equation}
-Solo los parámetros enteros se redondean. El modo evaluación usa $n=500$ y una réplica por diseño seleccionado. El modo robusto usa tres o cinco réplicas y calcula PRCC sobre la media por configuración. El total planificado es
+Solo los parámetros enteros se redondean. La ejecución robusta usó $n=500$ y tres réplicas en franjas; PRCC se calculó sobre la media por configuración. El total ejecutado para esta fase fue
 \begin{equation}
 N_{\mathrm{runs}}=N_{\mathrm{samples}}N_{\mathrm{replicates}}N_{\mathrm{layouts}}.
 \end{equation}
+Por tanto, $500\times3\times1=1500$ corridas. Además se realizaron 50 submuestras sin reemplazo para $n=64$, 128 y 256, junto con el resultado completo de 500. Este procedimiento diagnostica sensibilidad del ranking al tamaño de muestra; como reutiliza el LHS original, no se presenta como 150 nuevos LHS independientes.
 
 \TablaRangosLHS
 
@@ -367,11 +406,12 @@ Se cruzaron $n_{\mathrm{bees}}=5,10,\ldots,60$ y proporción femenina $0.30,0.35
 
 \section{Resultados}
 
-El 18 de julio de 2026 se ejecutaron cuatro escenarios base, 500 configuraciones LHS con una réplica en el diseño de franjas y 396 corridas del experimento bidimensional. No falló ninguna corrida; las 500 ejecuciones LHS usaron semillas distintas. El máximo error absoluto de balance de polen fue $2.33\times10^{-10}$ unidades relativas, compatible con redondeo numérico.
+El 18 de julio de 2026 se ejecutaron 80 escenarios base (20 por diseño), 1500 corridas LHS (500 configuraciones por tres réplicas) y se conservaron 396 corridas del experimento bidimensional. No falló ninguna corrida registrada; las 1500 ejecuciones LHS usaron semillas distintas. El máximo error absoluto de balance de polen en el LHS fue $1.75\times10^{-10}$ unidades relativas, compatible con redondeo numérico.
 
-En los escenarios base, franjas alcanzó 65.00\% de flores femeninas adecuadamente polinizadas, uniforme 62.08\%, tablero 55.42\% y el grupo concentrado 5.00\%. Son observaciones de una semilla por diseño, no intervalos de confianza entre réplicas.
+En los escenarios base, la media (IC 95\%) fue 63.52\% [61.89, 65.15] para uniforme, 60.19\% [57.84, 62.53] para tablero, 62.13\% [60.43, 63.82] para franjas y 8.29\% [7.03, 9.55] para el grupo concentrado.
 
 \TablaResultadosBase
+\TablaComparacionesPareadas
 \TablaPRCC
 \TablaComparacionDisenos
 
@@ -379,7 +419,9 @@ En los escenarios base, franjas alcanzó 65.00\% de flores femeninas adecuadamen
 
 \safeimage{images/prcc_resultados.png}{0.88}{Forest plot de PRCC para 500 configuraciones LHS.}{Gráfico horizontal con eje de -1 a 1, línea cero, punto e intervalo de confianza de 95\% por parámetro y orden por valor absoluto. Cuadrados distinguen cultivo y círculos conducta. Datos: \texttt{data/prcc\_results.csv}. Mensaje: magnitud, dirección e incertidumbre condicionales. Generación: código original.}
 
-Los PRCC de mayor magnitud fueron proporción femenina ($-0.796$; IC 95\% $[-0.826,-0.761]$), acicalamiento ($-0.718$; $[-0.758,-0.672]$), fracción de depósito ($+0.656$; $[0.603,0.704]$) y movilidad basal ($+0.560$; $[0.497,0.618]$). Total de flores ($+0.235$), abejas ($+0.206$) y retirada ($-0.124$) tuvieron menor magnitud; flores examinadas fue cercano a cero ($+0.022$) y no significativo tras el ajuste. Todos estos valores son asociaciones dentro del dominio LHS del modelo.
+Los PRCC de mayor magnitud fueron proporción femenina ($-0.799$; IC 95\% $[-0.829,-0.765]$), acicalamiento ($-0.727$; $[-0.766,-0.683]$), fracción de depósito ($+0.657$; $[0.604,0.705]$) y movilidad basal ($+0.586$; $[0.524,0.641]$). Abejas ($+0.256$), total de flores ($+0.220$) y retirada ($-0.126$) tuvieron menor magnitud; flores examinadas fue cercano a cero ($+0.024$) y no significativo tras el ajuste. Todos estos valores son asociaciones dentro del dominio LHS del modelo.
+
+\safeimage{images/paper_fig06_prcc_stability.png}{0.88}{Estabilidad del PRCC frente al tamaño de submuestra.}{Medianas e intervalos intercuartílicos de 50 submuestras sin reemplazo para 64, 128 y 256 configuraciones, y estimación completa para 500. Los cuatro parámetros dominantes conservaron signo y orden; la dispersión se estrechó con el tamaño. Datos: \texttt{data/prcc\_stability.csv}.}
 
 \safeimage{images/parameter_scatter_grid.png}{0.98}{Diagnóstico gráfico de monotonicidad.}{Ocho paneles de parámetros frente a porcentaje polinizado con puntos y medias por intervalos. Datos: 500 configuraciones. Mensaje: depósito y movimiento presentan saturación visible, por lo que PRCC debe complementarse con la forma de las curvas. Generación: código original.}
 
@@ -389,7 +431,7 @@ Los PRCC de mayor magnitud fueron proporción femenina ($-0.796$; IC 95\% $[-0.8
 
 H1 recibió apoyo dentro del modelo: la media factorial aumentó de 30.82\% con cinco abejas a 64.22\% con 30, mientras que entre 35 y 60 osciló aproximadamente entre 65.07\% y 66.53\%. El PRCC positivo de abejas fue moderado y la curva mostró rendimientos decrecientes, de modo que un único coeficiente no describe toda la forma. H2 también fue consistente con las corridas: la proporción femenina tuvo el PRCC negativo de mayor magnitud y el mapa mostró pérdida de éxito hacia 0.80, donde escasean donantes masculinos.
 
-La comparación descriptiva apoya H3: concentrar machos en un extremo produjo 5.00\%, muy por debajo de los otros diseños; franjas fue el mayor en estas semillas. Sin réplicas base no corresponde asignar incertidumbre ni afirmar superioridad general. H4 fue parcial: depósito fue fuertemente positivo, pero retirada resultó débilmente negativa. En esta implementación, retirar más puede agotar donantes tempranos y aumentar polen expuesto al acicalamiento; ese mecanismo debe estudiarse antes de darle interpretación biológica. H5 recibió apoyo por el PRCC negativo del acicalamiento. H6 fue parcial: proporción femenina lideró el ranking, pero acicalamiento, depósito y movimiento superaron a total de flores y abejas.
+La comparación pareada apoya parcialmente H3: concentrar machos produjo entre 51.90 y 55.23 puntos menos que los otros diseños, con IC ajustados alejados de cero. Uniforme superó a tablero por 3.33 puntos (IC 95\% [1.03, 5.64]); uniforme--franjas y franjas--tablero no fueron significativos tras el ajuste. Por ello no se proclama un ganador entre uniforme y franjas. H4 fue parcial: depósito fue fuertemente positivo, pero retirada resultó débilmente negativa. En esta implementación, retirar más puede agotar donantes tempranos y aumentar polen expuesto al acicalamiento; ese mecanismo debe estudiarse antes de darle interpretación biológica. H5 recibió apoyo por el PRCC negativo del acicalamiento. H6 fue parcial: proporción femenina lideró el ranking, pero acicalamiento, depósito y movimiento superaron a total de flores y abejas.
 
 La significancia estadística refleja 500 configuraciones y no equivale a relevancia agronómica. Los valores son pedagógicos, el umbral es relativo y no existe calibración de cuajado o rendimiento. Por ello, los patrones sirven para priorizar mecanismos y experimentos de campo, no para recomendar una densidad de colmenas o una proporción de cultivares.
 
@@ -401,7 +443,7 @@ El costo computacional puede limitar réplicas. El redondeo de dimensiones enter
 
 \section{Conclusiones}
 
-El ABM reproducible representó flores individuales, abejas, espacio, fenología, transferencia y pérdida de polen sin violar el balance de masa. En el dominio ensayado, la proporción femenina fue el parámetro con mayor PRCC absoluto, seguida por acicalamiento, depósito y movimiento basal. El experimento factorial mostró beneficio decreciente al aumentar abejas y la comparación de una corrida por diseño mostró una penalización marcada del grupo concentrado. Estas conclusiones describen el modelo simplificado y no constituyen una calibración ni una recomendación para kiwi.
+El ABM reproducible representó flores individuales, abejas, espacio, fenología, transferencia y pérdida de polen sin violar el balance de masa. En el dominio ensayado, la proporción femenina fue el parámetro con mayor PRCC absoluto, seguida por acicalamiento, depósito y movimiento basal; el orden fue estable en el diagnóstico por submuestras. El factorial mostró beneficio decreciente al aumentar abejas y los 20 bloques por diseño confirmaron una penalización marcada del grupo concentrado, sin evidencia suficiente para ordenar de forma general uniforme y franjas. Estas conclusiones describen el modelo simplificado y no constituyen una calibración ni una recomendación para kiwi.
 
 \section{Trabajo futuro}
 
@@ -419,8 +461,10 @@ python -m venv .venv
 pip install -r requirements.txt
 pytest -q
 python -m src.run_single --config config/base_config.yaml
-python scripts/run_base_scenarios.py
-python scripts/run_sensitivity.py --samples 500 --replicates 1 --workers auto
+python scripts/run_base_scenarios.py --replicates 20 --master-seed 2026
+python scripts/run_layout_analysis.py
+python scripts/run_sensitivity.py --replicates 3 --workers auto
+python scripts/run_prcc_stability.py --resamples 50
 python scripts/generate_all_figures.py
 \end{verbatim}
 
@@ -454,7 +498,7 @@ El código ejecutable completo, las validaciones y las pruebas residen en \textt
 
 \section{Resultados adicionales y trazabilidad}
 
-Se adjuntan \texttt{base\_scenarios.csv}, \texttt{lhs\_samples.csv}, \texttt{raw\_results.csv}, \texttt{aggregated\_results.csv}, \texttt{prcc\_results.csv}, \texttt{failed\_runs.csv} e \texttt{interaction\_bees\_female\_ratio.csv}. Se conservaron parámetros, semillas, fallos y fecha. En el equipo de prueba, cuatro escenarios y figuras tardaron 8.601 s; las 896 corridas de sensibilidad e interacción tardaron 134.533 s con 12 trabajadores; las 29 pruebas tardaron 1.65 s.
+Se adjuntan \texttt{base\_scenarios.csv}, \texttt{layout\_pairwise\_comparisons.csv}, \texttt{lhs\_samples.csv}, \texttt{raw\_results.csv}, \texttt{aggregated\_results.csv}, \texttt{prcc\_results.csv}, \texttt{prcc\_stability.csv}, \texttt{failed\_runs.csv} e \texttt{interaction\_bees\_female\_ratio.csv}. Se conservaron parámetros, semillas, bloques, fallos y fecha. En el equipo de prueba, 80 corridas base tardaron 64.308 s; las 1500 corridas LHS tardaron 218.127 s con paralelización automática; las 35 pruebas tardaron 1.70 s.
 
 \clearpage
 \bibliographystyle{plainnat}

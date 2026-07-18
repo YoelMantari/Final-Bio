@@ -96,17 +96,17 @@ Semilla & Semilla maestra 2026; cada ejecución deriva una semilla con \texttt{S
 \end{longtable}}
 
 \newcommand{\TablaResultadosBase}{%
-\begin{longtable}{p{0.20\textwidth}p{0.20\textwidth}p{0.22\textwidth}p{0.22\textwidth}}
+\begin{longtable}{p{0.12\textwidth}p{0.06\textwidth}p{0.12\textwidth}p{0.18\textwidth}p{0.15\textwidth}p{0.16\textwidth}}
 \caption{Resultados observados de los escenarios base ejecutados.}\label{tab:resultados-base}\\
 \toprule
-Diseño & Éxito (\%) & Polen medio & Visitas totales \\
+Diseño & n & Éxito (\%) & IC 95\% & Polen medio & Visitas medias \\
 \midrule\endfirsthead
-\toprule Diseño & Éxito (\%) & Polen medio & Visitas totales \\
+\toprule Diseño & n & Éxito (\%) & IC 95\% & Polen medio & Visitas medias \\
 \midrule\endhead
-uniform & 62.0833 & 253.9734 & 14209.0000 \\
-checkerboard & 55.4167 & 211.6109 & 14633.0000 \\
-strip & 65.0000 & 267.4137 & 14126.0000 \\
-cluster & 5.0000 & 21.9336 & 13778.0000 \\
+uniforme & 1 & 62.0833 & [62.08, 62.08] & 253.9734 & 14209.0000 \\
+tablero & 1 & 58.3333 & [58.33, 58.33] & 227.8530 & 13967.0000 \\
+franjas & 1 & 67.9167 & [67.92, 67.92] & 265.8867 & 13881.0000 \\
+concentrado & 1 & 11.2500 & [11.25, 11.25] & 45.1183 & 14022.0000 \\
 \bottomrule
 \end{longtable}}
 
@@ -118,14 +118,14 @@ Parámetro & PRCC & IC 95\% & p ajustado \\
 \midrule\endfirsthead
 \toprule Parámetro & PRCC & IC 95\% & p ajustado \\
 \midrule\endhead
-strip: female\_proportion & -0.7956 & [-0.826, -0.761] & 0.0000 \\
-strip: grooming\_fraction & -0.7176 & [-0.758, -0.672] & 0.0000 \\
-strip: pollen\_deposition\_fraction & 0.6561 & [0.603, 0.704] & 0.0000 \\
-strip: prob\_move\_base & 0.5604 & [0.497, 0.618] & 0.0000 \\
-strip: total\_flowers & 0.2348 & [0.150, 0.317] & 0.0000 \\
-strip: n\_bees & 0.2065 & [0.120, 0.290] & 0.0000 \\
-strip: pollen\_removal\_fraction & -0.1245 & [-0.210, -0.037] & 0.0065 \\
-strip: flowers\_examined\_per\_tick & 0.0217 & [-0.067, 0.110] & 0.6314 \\
+strip: female\_proportion & -0.7991 & [-0.829, -0.765] & 1.19e-109 \\
+strip: grooming\_fraction & -0.7272 & [-0.766, -0.683] & 1.20e-81 \\
+strip: pollen\_deposition\_fraction & 0.6573 & [0.604, 0.705] & 7.11e-62 \\
+strip: prob\_move\_base & 0.5856 & [0.524, 0.641] & 2.09e-46 \\
+strip: n\_bees & 0.2559 & [0.171, 0.337] & 1.32e-08 \\
+strip: total\_flowers & 0.2195 & [0.134, 0.302] & 1.14e-06 \\
+strip: pollen\_removal\_fraction & -0.1260 & [-0.212, -0.038] & 0.0058 \\
+strip: flowers\_examined\_per\_tick & 0.0243 & [-0.064, 0.112] & 0.5909 \\
 \bottomrule
 \end{longtable}}
 
@@ -137,10 +137,10 @@ Diseño & n & Media (\%) & DE (\%) \\
 \midrule\endfirsthead
 \toprule Diseño & n & Media (\%) & DE (\%) \\
 \midrule\endhead
-uniform & 1.0000 & 62.0833 & -- \\
-checkerboard & 1.0000 & 55.4167 & -- \\
-strip & 1.0000 & 65.0000 & -- \\
-cluster & 1.0000 & 5.0000 & -- \\
+uniforme & 1 & 62.0833 & -- \\
+tablero & 1 & 58.3333 & -- \\
+franjas & 1 & 67.9167 & -- \\
+concentrado & 1 & 11.2500 & -- \\
 \bottomrule
 \end{longtable}}
 
@@ -177,5 +177,22 @@ Clima ausente & No reproduce interrupciones de vuelo ni cambios fenológicos met
 Reglas conductuales simples & Preferencia y movimiento no incluyen aprendizaje ni memoria espacial. & Modelos de memoria contrastables. \\
 PRCC monotónico & Puede resumir mal saturación o relaciones en U. & Gráficos, estratificación y métodos complementarios. \\
 Umbral pedagógico & ``Adecuadamente polinizada'' no equivale por sí sola a fruto comercial. & Enlace empírico con cuajado y calidad. \\
+\bottomrule
+\end{longtable}}
+
+\newcommand{\TablaComparacionesPareadas}{%
+\begin{longtable}{p{0.16\textwidth}p{0.05\textwidth}p{0.12\textwidth}p{0.18\textwidth}p{0.10\textwidth}p{0.14\textwidth}}
+\caption{Contrastes pareados entre diseños mediante bloques de semillas comunes.}\label{tab:layout-paired}\\
+\toprule
+Contraste & n & Diferencia & IC 95\% & d\_z & p ajustado \\
+\midrule\endfirsthead
+\toprule Contraste & n & Diferencia & IC 95\% & d\_z & p ajustado \\
+\midrule\endhead
+Conc.--Unif. & 20 & -55.229 & [-57.18, -53.28] & -13.252 & 3.01e-22 \\
+Conc.--Fran. & 20 & -53.833 & [-55.99, -51.68] & -11.674 & 1.65e-21 \\
+Tab.--Conc. & 20 & 51.896 & [48.97, 54.82] & 8.305 & 6.68e-19 \\
+Tab.--Unif. & 20 & -3.333 & [-5.64, -1.03] & -0.678 & 0.0103 \\
+Tab.--Fran. & 20 & -1.937 & [-4.43, 0.55] & -0.364 & 0.1442 \\
+Fran.--Unif. & 20 & -1.396 & [-4.05, 1.26] & -0.246 & 0.2844 \\
 \bottomrule
 \end{longtable}}

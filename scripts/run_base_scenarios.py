@@ -100,17 +100,25 @@ def run_base_scenarios(
     replicates: int = 1,
     master_seed: int = 2026,
     figures_dir: str | Path = "figures",
+    paired_seeds: bool = True,
 ) -> pd.DataFrame:
     if replicates < 1:
         raise ValueError("replicates debe ser al menos uno")
-    sequences = np.random.SeedSequence(master_seed).spawn(len(LAYOUTS) * replicates)
+    sequence_count = replicates if paired_seeds else len(LAYOUTS) * replicates
+    sequences = np.random.SeedSequence(master_seed).spawn(sequence_count)
+    paired_run_seeds = [
+        int(sequence.generate_state(1, dtype=np.uint32)[0]) for sequence in sequences
+    ]
     records: list[dict[str, Any]] = []
     sequence_index = 0
     for layout in LAYOUTS:
         for replicate_id in range(replicates):
             run_config = dict(config)
-            run_seed = int(sequences[sequence_index].generate_state(1, dtype=np.uint32)[0])
-            sequence_index += 1
+            if paired_seeds:
+                run_seed = paired_run_seeds[replicate_id]
+            else:
+                run_seed = paired_run_seeds[sequence_index]
+                sequence_index += 1
             run_config.update({"layout": layout, "seed": run_seed})
             LOGGER.info("Escenario %s, réplica %d, semilla %d", layout, replicate_id, run_seed)
             model = create_model(run_config)
@@ -131,6 +139,7 @@ def run_base_scenarios(
                     "master_seed": master_seed,
                     "layout": layout,
                     "replicate_id": replicate_id,
+                    "seed_block": replicate_id if paired_seeds else sequence_index - 1,
                     "run_seed": run_seed,
                     **summary,
                 }
@@ -147,6 +156,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--master-seed", type=int, default=2026)
     parser.add_argument("--output", type=Path, default=Path("data/base_scenarios.csv"))
     parser.add_argument("--figures-dir", type=Path, default=Path("figures"))
+    parser.add_argument(
+        "--independent-layout-seeds",
+        action="store_true",
+        help="Usa semillas distintas por diseño; por defecto las semillas se bloquean por réplica.",
+    )
     parser.add_argument("--log-level", default="INFO", choices=("DEBUG", "INFO", "WARNING", "ERROR"))
     return parser
 
@@ -159,6 +173,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         replicates=args.replicates,
         master_seed=args.master_seed,
         figures_dir=args.figures_dir,
+        paired_seeds=not args.independent_layout_seeds,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     results.to_csv(args.output, index=False)

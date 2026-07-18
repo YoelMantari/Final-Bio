@@ -1,0 +1,60 @@
+# Registro explícito de unidades y estado de evidencia. Ninguna entrada marcada
+# como "pedagogical" debe presentarse como estimación empírica.
+spatial_scale:
+  cell_size_m:
+    value: null
+    unit: m/cell
+    status: empirical_mapping_required
+temporal_scale:
+  tick_minutes:
+    value: null
+    unit: min/tick
+    status: empirical_mapping_required
+parameters:
+  initial_pollen_male:
+    model_value: 1000.0
+    unit: relative_pollen_units/flower
+    status: pedagogical
+    empirical_measurement_needed: pollen grains available per male flower
+  pollination_threshold:
+    model_value: 100.0
+    unit: relative_pollen_units/female_flower
+    status: pedagogical
+    empirical_measurement_needed: compatible grains associated with fruit set and quality
+  pollen_removal_fraction:
+    model_value: 0.25
+    unit: proportion/visit
+    status: pedagogical
+    empirical_measurement_needed: donor pollen removed per visit
+  pollen_deposition_fraction:
+    model_value: 0.08
+    unit: proportion_of_body_load/visit
+    status: pedagogical
+    empirical_measurement_needed: compatible pollen deposited per female visit
+  grooming_fraction:
+    model_value: 0.04
+    unit: proportion_of_body_load/visit
+    status: pedagogical
+    empirical_measurement_needed: transferable load rendered unavailable by grooming
+  bloom_mean_male:
+    model_value: 150
+    unit: ticks
+    status: pedagogical
+    empirical_measurement_needed: sex-specific flowering phenology
+  bloom_mean_female:
+    model_value: 180
+    unit: ticks
+    status: pedagogical
+    empirical_measurement_needed: sex-specific flowering phenology
+  prob_move_base:
+    model_value: 0.25
+    unit: probability/tick
+    status: pedagogical
+    empirical_measurement_needed: displacement probability conditional on floral context
+validation_targets:
+  primary: pollination_success_percentage
+  secondary:
+    - mean_pollen_received
+    - visits_per_female_flower
+    - mean_bee_distance
+  independent_validation_required: true

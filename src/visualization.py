@@ -371,10 +371,80 @@ def plot_layout_comparison(results: pd.DataFrame, output_path: str | Path) -> Pa
     figure, axis = plt.subplots(figsize=(7.8, 4.8), constrained_layout=True)
     positions = np.arange(len(grouped))
     axis.bar(positions, grouped["mean"], yerr=errors, color="white", edgecolor=MALE_COLOR, hatch="///", capsize=4)
+    if "seed_block" in results and results["seed_block"].nunique() > 1:
+        position_by_layout = {layout: position for position, layout in zip(positions, grouped.index)}
+        pivot = results.pivot_table(index="seed_block", columns="layout", values=response, aggfunc="mean")
+        for _, row in pivot.iterrows():
+            available = [layout for layout in grouped.index if layout in row.index and pd.notna(row[layout])]
+            axis.plot(
+                [position_by_layout[layout] for layout in available],
+                [row[layout] for layout in available],
+                color=GRID_COLOR,
+                linewidth=0.45,
+                alpha=0.45,
+                zorder=1,
+            )
+    # Display every replicate as well as the mean and its approximate 95% CI.
+    # A deterministic horizontal offset avoids implying additional randomness.
+    for position, layout in zip(positions, grouped.index):
+        values = pd.to_numeric(
+            results.loc[results["layout"] == layout, response], errors="coerce"
+        ).dropna().to_numpy()
+        if values.size:
+            offsets = np.linspace(-0.16, 0.16, values.size) if values.size > 1 else np.zeros(1)
+            axis.scatter(
+                position + offsets,
+                values,
+                s=18,
+                facecolors="white",
+                edgecolors=FEMALE_COLOR,
+                linewidths=0.8,
+                alpha=0.85,
+                zorder=3,
+            )
     axis.set(xticks=positions, xticklabels=grouped.index, ylabel="Flores adecuadamente polinizadas (%)", xlabel="Diseño espacial")
-    axis.set_title("Comparación observada de diseños del cultivo")
+    axis.set_title("Comparación replicada de diseños del cultivo")
     _finish_axes(axis, grid=False)
     axis.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
+    return save_figure(figure, output_path)
+
+
+def plot_prcc_stability(stability: pd.DataFrame, output_path: str | Path, *, top_n: int = 4) -> Path:
+    """Plot repeated-subsample PRCC estimates across analysis sample sizes."""
+
+    required = {"sample_size", "parameter", "prcc_median", "prcc_q1", "prcc_q3"}
+    if missing := required - set(stability):
+        raise ValueError(f"Faltan columnas de estabilidad PRCC: {sorted(missing)}")
+    if stability.empty:
+        raise ValueError("No hay resultados de estabilidad PRCC")
+    largest = stability[stability["sample_size"] == stability["sample_size"].max()].copy()
+    chosen = (
+        largest.assign(abs_prcc=largest["prcc_median"].abs())
+        .nlargest(top_n, "abs_prcc")["parameter"]
+        .tolist()
+    )
+    figure, axis = plt.subplots(figsize=(8.2, 5.0), constrained_layout=True)
+    markers = ("o", "s", "^", "D", "v", "P")
+    for index, parameter in enumerate(chosen):
+        group = stability[stability["parameter"] == parameter].sort_values("sample_size")
+        x = group["sample_size"].to_numpy(dtype=float)
+        median = group["prcc_median"].to_numpy(dtype=float)
+        lower = group["prcc_q1"].to_numpy(dtype=float)
+        upper = group["prcc_q3"].to_numpy(dtype=float)
+        color = MALE_COLOR if index % 2 == 0 else FEMALE_COLOR
+        axis.plot(x, median, marker=markers[index % len(markers)], color=color, label=parameter)
+        axis.fill_between(x, lower, upper, color=color, alpha=0.12)
+    axis.axhline(0, color=NEUTRAL_COLOR, linewidth=0.9)
+    sizes = sorted(stability["sample_size"].unique())
+    axis.set(
+        xticks=sizes,
+        xlabel="Número de configuraciones LHS incluidas",
+        ylabel="PRCC (mediana; banda IQR de submuestras)",
+        ylim=(-1, 1),
+    )
+    axis.set_title("Estabilidad de los principales PRCC por remuestreo")
+    axis.legend(frameon=False, fontsize=8, ncol=2)
+    _finish_axes(axis)
     return save_figure(figure, output_path)
 
 

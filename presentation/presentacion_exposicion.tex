@@ -1,0 +1,372 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+
+\definecolor{UniBlue}{HTML}{073B4C}
+\definecolor{Teal}{HTML}{118A8A}
+\definecolor{Coral}{HTML}{E76F51}
+\definecolor{SoftBlue}{HTML}{EAF4F8}
+\definecolor{SoftGray}{HTML}{F3F5F6}
+\definecolor{Ink}{HTML}{172126}
+
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{structure}{fg=UniBlue}
+\setbeamercolor{frametitle}{fg=UniBlue,bg=white}
+\setbeamercolor{block title}{fg=white,bg=UniBlue}
+\setbeamercolor{block body}{fg=Ink,bg=SoftBlue}
+\setbeamercolor{alerted text}{fg=Coral}
+\setbeamerfont{title}{size=\fontsize{24}{28},series=\bfseries}
+\setbeamerfont{frametitle}{size=\fontsize{19}{22},series=\bfseries}
+\setbeamerfont{subtitle}{size=\large}
+\setbeamerfont{footline}{size=\scriptsize}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{Coral}\raise0.15ex\hbox{\rule{0.7ex}{0.7ex}}}
+\setbeamertemplate{itemize subitem}{\color{Teal}\raise0.15ex\hbox{\rule{0.55ex}{0.55ex}}}
+\setbeamertemplate{frametitle}{%
+  \vspace{0.28cm}\insertframetitle\par
+  \vspace{-0.10cm}{\color{Teal}\rule{\textwidth}{0.9pt}}
+}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.82\paperwidth,ht=2.7ex,dp=1.2ex,leftskip=.45cm]{author in head/foot}%
+      \color{UniBlue}Yoel Mantari Sairitupac \quad | \quad Biología Computacional \quad | \quad Universidad Nacional de Ingeniería
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.18\paperwidth,ht=2.7ex,dp=1.2ex,rightskip=.45cm plus1fil]{date in head/foot}%
+      \color{UniBlue}\insertframenumber/\inserttotalframenumber
+    \end{beamercolorbox}%
+  }
+}
+
+\newcommand{\imgpath}{../report/images}
+\newcommand{\source}[1]{\par\vspace{0.10cm}{\raggedleft\tiny\color{gray}#1\par}}
+\newcommand{\metric}[3]{%
+  \begin{beamercolorbox}[wd=0.30\textwidth,ht=1.25cm,dp=0.10cm,center,rounded=false]{block body}
+    {\color{UniBlue}\fontsize{23}{25}\selectfont\bfseries #1}\par
+    {\small\bfseries #2}\par
+    {\scriptsize #3}
+  \end{beamercolorbox}%
+}
+
+\title{Modelo basado en agentes de polinización en un cultivo dioico}
+\subtitle{Cómo la composición floral, el comportamiento de las abejas y el espacio modifican el éxito simulado}
+\author{Yoel Mantari Sairitupac}
+\institute{Universidad Nacional de Ingeniería\\Curso: Biología Computacional\\Docente y encargado del curso: JOSE LUIS SEGOVIA JUAREZ}
+\date{18 de julio de 2026}
+
+\begin{document}
+
+% 1
+\begin{frame}[plain]
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \vspace{0.30cm}
+      {\color{Teal}\large BIOLOGÍA COMPUTACIONAL}\par
+      \vspace{0.24cm}
+      {\usebeamerfont{title}\color{UniBlue}\inserttitle\par}
+      \vspace{0.18cm}
+      {\normalsize\color{Ink}\insertsubtitle\par}
+      \vfill
+      {\normalsize\bfseries Yoel Mantari Sairitupac}\par
+      {\small Universidad Nacional de Ingeniería}\par
+      {\small Curso: Biología Computacional}\par
+      {\small Docente y encargado del curso:}\par
+      {\small JOSE LUIS SEGOVIA JUAREZ}\par
+      {\small 18 de julio de 2026}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \vspace{0.25cm}
+      \includegraphics[width=\linewidth,height=0.68\paperheight,keepaspectratio]{\imgpath/paper_fig02_layouts.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 2
+\begin{frame}{La polinización emerge de muchas decisiones locales}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.43\textwidth}
+      \small
+      \begin{itemize}
+        \item Una visita floral no garantiza que una flor femenina reciba polen suficiente.
+        \item El resultado depende de \alert{dónde están las flores}, de la \alert{conducta de la abeja} y de la \alert{disponibilidad de polen}.
+        \item Por eso un promedio global puede ocultar mecanismos espaciales y estocásticos.
+      \end{itemize}
+      \vspace{0.08cm}
+      \begin{block}{Idea central}
+        \scriptsize La polinización a escala del cultivo emerge de interacciones individuales repetidas.
+      \end{block}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \includegraphics[width=\linewidth,height=0.50\paperheight,keepaspectratio]{\imgpath/paper_fig04_pollen_transfer.png}
+      \source{Diagrama y reglas del modelo implementado.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 3
+\begin{frame}{Pregunta: composición, conducta y espacio}
+  \begin{block}{Pregunta de investigación}
+    \large ¿Qué parámetros del cultivo y del comportamiento de las abejas influyen más sobre el porcentaje de flores femeninas adecuadamente polinizadas?
+  \end{block}
+  \vspace{0.30cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      {\color{UniBlue}\Large\bfseries 1. Composición}\par
+      \vspace{0.12cm}
+      Proporción femenina, número total de flores y abundancia de abejas.
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      {\color{UniBlue}\Large\bfseries 2. Conducta}\par
+      \vspace{0.12cm}
+      Movimiento, visitas, retirada, depósito y acicalamiento.
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      {\color{UniBlue}\Large\bfseries 3. Geometría}\par
+      \vspace{0.12cm}
+      Distribuciones uniforme, tablero, franjas y concentrada.
+    \end{column}
+  \end{columns}
+  \vfill
+  {\color{Teal}\bfseries La respuesta exige un modelo que conserve individuos, espacio y azar.}
+\end{frame}
+
+% 4
+\begin{frame}{El modelo transforma visitas individuales en una salida del cultivo}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.59\textwidth}
+      \includegraphics[width=\linewidth,height=0.55\paperheight,keepaspectratio]{\imgpath/paper_fig01_landscape.png}
+      \source{Fuente: arquitectura conceptual del ABM.}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \normalsize
+      \begin{itemize}
+        \item \textbf{Flores}: sexo, fenología, polen disponible o recibido.
+        \item \textbf{Abejas}: preferencia, carga corporal, visitas, movimiento y acicalamiento.
+        \item \textbf{Ambiente}: cuadrícula 20$\times$20 con cuatro geometrías.
+      \end{itemize}
+      \vspace{0.20cm}
+      \begin{block}{Salida principal}
+        \small Porcentaje de flores femeninas que superan un umbral pedagógico de polen.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 5
+\begin{frame}{La animación revela cómo se acumula la polinización}
+  \centering
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.235\paperheight,keepaspectratio]{\imgpath/animation_tick_000.png}
+    {\scriptsize Tick 0: 0.00\%}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.235\paperheight,keepaspectratio]{\imgpath/animation_tick_200.png}
+    {\scriptsize Tick 200: 17.50\%}
+  \end{minipage}
+
+  \vspace{0.08cm}
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.235\paperheight,keepaspectratio]{\imgpath/animation_tick_400.png}
+    {\scriptsize Tick 400: 53.33\%}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.235\paperheight,keepaspectratio]{\imgpath/animation_tick_800.png}
+    {\scriptsize Tick 800: 62.08\%}
+  \end{minipage}
+  \source{Corrida base reproducible: diseño de franjas, semilla 2026.}
+\end{frame}
+
+% 6
+\begin{frame}{Tres experimentos separan sensibilidad, geometría e interacción}
+  \vspace{0.20cm}
+  \begin{center}
+    \metric{1,500}{corridas LHS}{500 configuraciones $\times$ 3 réplicas}
+    \hspace{0.025\textwidth}
+    \metric{80}{corridas de diseño}{20 semillas comunes $\times$ 4 diseños}
+    \hspace{0.025\textwidth}
+    \metric{396}{corridas factoriales}{abejas $\times$ proporción femenina $\times$ 3}
+  \end{center}
+  \vspace{0.30cm}
+  \normalsize
+  \begin{itemize}
+    \item Cada ejecución conserva su semilla; no se comparte un generador aleatorio global.
+    \item Las comparaciones de diseño usan bloques pareados, IC 95\%, tamaño de efecto $d_z$ y ajuste Benjamini--Hochberg.
+    \item PRCC se calcula sobre la media de tres réplicas y se acompaña de un diagnóstico de estabilidad.
+  \end{itemize}
+  \vspace{0.10cm}
+  {\scriptsize\color{gray}Total de corridas registradas: 1,976. Fallos observados: 0.}
+\end{frame}
+
+% 7
+\begin{frame}{Los cuatro diseños conservan composición, pero cambian la distancia}
+  \centering
+  \includegraphics[width=0.84\linewidth,height=0.64\paperheight,keepaspectratio]{\imgpath/paper_fig02_layouts.png}
+  \source{Misma abundancia floral y proporción femenina objetivo; cambia la geometría espacial.}
+\end{frame}
+
+% 8
+\begin{frame}{El diseño concentrado penalizó la polinización}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.69\textwidth}
+      \includegraphics[width=\linewidth,height=0.55\paperheight,keepaspectratio]{\imgpath/paper_fig09_layout_comparison.png}
+    \end{column}
+    \begin{column}{0.27\textwidth}
+      \vspace{0.18cm}
+      {\color{Coral}\fontsize{25}{27}\selectfont\bfseries 8.29\%}\par
+      {\small media del diseño concentrado}\par
+      \vspace{0.22cm}
+      {\color{UniBlue}\fontsize{23}{25}\selectfont\bfseries 51.9--55.2}\par
+      {\small puntos menos frente a los otros diseños}\par
+      \vspace{0.22cm}
+      \begin{block}{Lectura correcta}
+        \small Uniforme y franjas no se separaron de forma concluyente.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 9
+\begin{frame}{Composición, acicalamiento y depósito dominan la sensibilidad}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.68\textwidth}
+      \includegraphics[width=\linewidth,height=0.58\paperheight,keepaspectratio]{\imgpath/paper_fig07_prcc.png}
+    \end{column}
+    \begin{column}{0.28\textwidth}
+      \vspace{0.12cm}
+      \normalsize
+      \begin{itemize}
+        \item Proporción femenina: \alert{$-0.799$}
+        \item Acicalamiento: \alert{$-0.727$}
+        \item Depósito: \color{Teal}$+0.657$\color{Ink}
+        \item Movimiento: \color{Teal}$+0.586$\color{Ink}
+      \end{itemize}
+      \vspace{0.08cm}
+      \begin{block}{Interpretación}
+        \small Asociaciones monotónicas condicionales dentro del dominio simulado; no efectos causales universales.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \source{PRCC sobre 500 medias de tres réplicas; barras: IC 95\%.}
+\end{frame}
+
+% 10
+\begin{frame}{El ranking es estable; la tercera réplica mejora poco la mediana}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.57\textwidth}
+      \includegraphics[width=\linewidth,height=0.52\paperheight,keepaspectratio]{\imgpath/paper_fig06_prcc_stability.png}
+      {\small\bfseries Estabilidad:} los cuatro PRCC dominantes conservaron signo y orden.
+    \end{column}
+    \begin{column}{0.39\textwidth}
+      \includegraphics[width=\linewidth,height=0.52\paperheight,keepaspectratio]{\imgpath/paper_fig05_replicates.png}
+      {\small\bfseries Precisión:} la mediana del error estándar pasó de 1.56 a 1.54 puntos.
+    \end{column}
+  \end{columns}
+  \source{50 submuestras sin reemplazo para 64, 128 y 256; resultado completo para 500.}
+\end{frame}
+
+% 11
+\begin{frame}{Más abejas ayudan hasta una zona de rendimientos decrecientes}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.69\textwidth}
+      \includegraphics[width=\linewidth,height=0.55\paperheight,keepaspectratio]{\imgpath/paper_fig08_bees_female_ratio.png}
+    \end{column}
+    \begin{column}{0.27\textwidth}
+      \vspace{0.18cm}
+      \small
+      \begin{itemize}
+        \item La media aumentó de \textbf{30.82\%} con 5 abejas a \textbf{64.22\%} con 30.
+        \item Entre 35 y 60 abejas, la ganancia adicional fue pequeña.
+        \item Proporciones femeninas altas redujeron el éxito por escasez de donantes.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \source{396 corridas factoriales.}
+\end{frame}
+
+% 12
+\begin{frame}{El modelo es consistente, pero aún no está validado en campo}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Lo que sí está demostrado}
+        \normalsize
+        \begin{itemize}
+          \item 35 pruebas automatizadas aprobadas.
+          \item Balance de polen dentro de tolerancia numérica.
+          \item Semillas, réplicas y fallos trazables.
+          \item Resultados estadísticos replicados y estables internamente.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Lo que todavía falta}
+        \normalsize
+        \begin{itemize}
+          \item Calibrar celdas, ticks y polen en unidades físicas.
+          \item Comparar predicciones con datos independientes de campo.
+          \item Vincular el umbral de polen con cuajado y calidad del fruto.
+          \item Incorporar clima, especies y geometría real.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.15cm}
+  {\centering\color{Coral}\large\bfseries Coherencia computacional no equivale a validez biológica.\par}
+\end{frame}
+
+% 13
+\begin{frame}{Tres resultados responden la pregunta inicial}
+  \vspace{0.20cm}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.46cm}
+    \large
+    \item[\color{Coral}\bfseries 1.] \textbf{La composición importa:} una proporción femenina alta reduce el éxito cuando los donantes masculinos se vuelven escasos.
+    \item[\color{Coral}\bfseries 2.] \textbf{La conducta importa:} el acicalamiento disminuye el polen transferible, mientras el depósito y el movimiento favorecen la transferencia.
+    \item[\color{Coral}\bfseries 3.] \textbf{El espacio importa:} concentrar machos fue claramente desfavorable, pero el modelo no permite declarar un ganador universal entre uniforme y franjas.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Siguiente paso científico}
+    Calibrar con datos de campo y evaluar predicciones en observaciones no usadas durante la calibración.
+  \end{block}
+\end{frame}
+
+% 14
+\begin{frame}[plain]
+  \vspace{0.45cm}
+  {\color{Teal}\large CONCLUSIÓN}\par
+  \vspace{0.24cm}
+  {\color{UniBlue}\fontsize{23}{28}\selectfont\bfseries
+    El modelo identifica qué mecanismos conviene estudiar primero; todavía no reemplaza la decisión agronómica de campo.
+  \par}
+  \vspace{0.45cm}
+  {\large Yoel Mantari Sairitupac}\par
+  {\normalsize Universidad Nacional de Ingeniería}\par
+  {\normalsize Biología Computacional}\par
+  \vspace{0.50cm}
+  {\color{Coral}\Large\bfseries Preguntas y discusión}\par
+\end{frame}
+
+% 15 - respaldo
+\begin{frame}{Referencias metodológicas principales}
+  \small
+  \begin{itemize}
+    \setlength{\itemsep}{0.28cm}
+    \item Broussard, M. A. et al. (2022). \textit{Using agent-based models to predict pollen deposition in a dioecious crop}. bioRxiv.
+    \item Grimm, V. et al. (2020). \textit{The ODD protocol for describing agent-based and other simulation models}. Journal of Artificial Societies and Social Simulation.
+    \item Marino, S. et al. (2008). \textit{A methodology for performing global uncertainty and sensitivity analysis in systems biology}. Journal of Theoretical Biology.
+    \item McKay, M. D., Beckman, R. J. y Conover, W. J. (1979). \textit{A comparison of three methods for selecting values of input variables}. Technometrics.
+  \end{itemize}
+  \vfill
+  {\color{gray}Los datos, figuras y resultados presentados provienen de las ejecuciones reproducibles incluidas en este proyecto.}
+\end{frame}
+
+\end{document}

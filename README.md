@@ -21,8 +21,9 @@ polinizadas?
 
 La salida central es `pollination_success_percentage`: porcentaje de flores
 femeninas que reciben al menos `pollination_threshold` unidades relativas de
-polen. Los valores predeterminados son pedagógicos, no una calibración empírica
-del kiwi.
+polen. `pollination_success_defined` distingue los casos sin flores femeninas
+del valor numérico auxiliar 0. Los valores predeterminados son pedagógicos, no
+una calibración empírica del kiwi.
 
 ## Decisiones y supuestos
 
@@ -48,7 +49,7 @@ del kiwi.
 
 ```text
 .
-├── config/                 # escenario base y rangos LHS
+├── config/                 # escenario base, rangos LHS y procedencia de parámetros
 ├── data/                   # CSV generados y registro de fallos
 ├── figures/                # figuras científicas de 300 dpi
 ├── report/                 # dos informes LaTeX, BibTeX y tablas
@@ -87,6 +88,65 @@ pip install -r requirements.txt
 
 ## Ejecución rápida
 
+### Lanzadores para Windows y Ubuntu
+
+El repositorio incluye lanzadores que se ubican automáticamente en la raíz,
+crean `.venv` cuando todavía no existe, comprueban que Python sea 3.11 o
+posterior e instalan las dependencias en la primera ejecución.
+
+En Windows, desde `cmd` o PowerShell:
+
+```bat
+run_windows.bat
+run_windows.bat live strip
+run_windows.bat single checkerboard
+run_windows.bat test
+run_windows.bat all
+```
+
+En Ubuntu:
+
+```bash
+chmod +x run_ubuntu.sh
+./run_ubuntu.sh
+./run_ubuntu.sh live strip
+./run_ubuntu.sh single checkerboard
+./run_ubuntu.sh test
+./run_ubuntu.sh all
+```
+
+Sin argumentos se ejecuta una simulación base. Los modos disponibles son
+`setup`, `single`, `live`, `test`, `base`, `sensitivity`, `figures`, `all` y `help`.
+El modo `all` reproduce las pruebas, la comparación espacial, el análisis LHS
+y PRCC, y finalmente las figuras; puede tardar varios minutos.
+
+La animación también se puede abrir directamente con Python:
+
+```bash
+python scripts/show_live_simulation.py --layout strip
+```
+
+La ventana actualiza la posición de las abejas, el estado de las flores, el
+porcentaje de polinización y las visitas acumuladas. Use `--interval` para la
+velocidad visual y `--steps-per-frame` para los ticks ejecutados por cuadro.
+
+### Secuencia representativa de la animación
+
+Las siguientes capturas pertenecen a la misma corrida base (`strip`, semilla
+2026). Se seleccionan únicamente el inicio, dos momentos intermedios y el final.
+
+| Inicio: tick 0 | Intermedio: tick 200 |
+|---|---|
+| ![Estado inicial de la animación](report/images/animation_tick_000.png) | ![Animación en el tick 200](report/images/animation_tick_200.png) |
+
+| Intermedio: tick 400 | Final: tick 800 |
+|---|---|
+| ![Animación en el tick 400](report/images/animation_tick_400.png) | ![Estado final de la animación](report/images/animation_tick_800.png) |
+
+En la ventana, los triángulos representan flores masculinas, los círculos
+representan flores femeninas y las cruces amarillas representan abejas. Las
+flores femeninas verdes ya superaron el umbral pedagógico de polen.
+
 Ejecutar las pruebas:
 
 ```bash
@@ -105,16 +165,18 @@ Cambiar el diseño sin editar el YAML:
 python -m src.run_single --config config/base_config.yaml --layout checkerboard
 ```
 
-Comparar los cuatro escenarios base:
+Comparar los cuatro escenarios base mediante 20 bloques de semillas comunes:
 
 ```bash
-python scripts/run_base_scenarios.py
+python scripts/run_base_scenarios.py --replicates 20 --master-seed 2026
+python scripts/run_layout_analysis.py
 ```
 
-Sensibilidad en modo evaluación (500 ejecuciones del diseño elegido):
+Sensibilidad robusta (500 configuraciones, tres réplicas por configuración):
 
 ```bash
-python scripts/run_sensitivity.py --samples 500 --replicates 1 --workers auto --layout strip
+python scripts/run_sensitivity.py --samples 500 --replicates 3 --workers auto --layout strip --skip-interaction
+python scripts/run_prcc_stability.py --resamples 50
 ```
 
 Interfaz equivalente del módulo por lotes:
@@ -125,6 +187,19 @@ python -m src.run_batch --samples 500 --replicates 3 --layout strip --workers au
 
 El modo robusto promedia tres o cinco réplicas antes del PRCC. Reduce el ruido
 estocástico a cambio de multiplicar el costo: `muestras × réplicas × diseños`.
+El análisis de estabilidad repite submuestras sin reemplazo de 64, 128 y 256
+filas del LHS de 500; diagnostica sensibilidad al tamaño muestral, pero no
+equivale a nuevos LHS independientes.
+
+Validar contra observaciones de campo, una vez disponibles datos reales:
+
+```bash
+python scripts/validate_field_data.py --observations datos_campo.csv --simulations predicciones.csv
+```
+
+El formato está en `data/field_observations_template.csv`. El script rechaza
+una plantilla vacía y nunca crea observaciones sintéticas para presentarlas
+como validación. Calcula MAE, RMSE, sesgo, correlaciones y $R^2$ predictivo.
 
 Generar o regenerar todas las figuras a partir de los CSV existentes:
 
@@ -147,8 +222,10 @@ Todos son valores de demostración modificables.
 - `strip`: franjas masculinas intercaladas con zonas femeninas.
 - `cluster`: donantes masculinos concentrados en una región.
 
-El diseño no se codifica como número dentro del LHS. Se repite el experimento
-por diseño cuando se quiere comparar configuraciones espaciales.
+El diseño no se codifica como número dentro del LHS. Para comparar geometrías,
+las mismas 20 semillas hijas se aplican a cada diseño: cada semilla constituye
+un bloque de números aleatorios comunes. Las seis diferencias pareadas se
+informan con IC 95 %, tamaño de efecto $d_z$ y ajuste Benjamini--Hochberg.
 
 ## LHS, réplicas y semillas
 
@@ -188,8 +265,10 @@ Las ejecuciones producen, según el comando:
 - `data/raw_results.csv`
 - `data/aggregated_results.csv`
 - `data/prcc_results.csv`
+- `data/prcc_stability.csv`
 - `data/failed_runs.csv`
 - `data/interaction_bees_female_ratio.csv`
+- `data/layout_pairwise_comparisons.csv`
 
 No se descartan silenciosamente las simulaciones fallidas. Cada error queda en
 `failed_runs.csv`; PRCC se calcula sobre las configuraciones válidas agregadas.
@@ -226,29 +305,36 @@ Medición realizada el 18 de julio de 2026 en Windows, Python 3.13.1 y 12
 procesadores lógicos:
 
 - una corrida base por CLI: 0.909 s;
-- cuatro escenarios base y sus figuras: 8.601 s;
-- 500 corridas LHS más 396 corridas factoriales, `--workers auto`: 134.533 s;
-- regeneración completa de figuras y tablas: 6.249 s;
-- 29 pruebas: 1.65 s.
+- 80 corridas base pareadas (20 por diseño): 64.308 s;
+- 1,500 corridas LHS (500 configuraciones × 3 réplicas),
+  `--workers auto`: 218.127 s;
+- regeneración completa de figuras y tablas: aproximadamente 6.8 s;
+- 35 pruebas: 1.70 s.
 
 Los tiempos dependen de CPU, número de procesos y carga del sistema. No deben
 extrapolarse como si fueran garantía para otro equipo.
 
 ## Resultados de la ejecución incluida
 
-Los CSV versionados con esta entrega corresponden a ejecuciones reales. Con
-una réplica base por diseño, el porcentaje polinizado fue 62.08 % (`uniform`),
-55.42 % (`checkerboard`), 65.00 % (`strip`) y 5.00 % (`cluster`). Esta
-comparación describe solo las semillas registradas y no estima incertidumbre
-entre réplicas de diseño.
+Los CSV versionados con esta entrega corresponden a ejecuciones reales. En 20
+bloques pareados por diseño, la media (IC 95 %) fue 63.52 % [61.89, 65.15] en
+`uniform`, 60.19 % [57.84, 62.53] en `checkerboard`, 62.13 % [60.43, 63.82]
+en `strip` y 8.29 % [7.03, 9.55] en `cluster`. El diseño concentrado fue peor
+en los tres contrastes ajustados. `uniform` superó a `checkerboard` por 3.33
+puntos [1.03, 5.64]; `uniform`--`strip` y `strip`--`checkerboard` no fueron
+significativos tras el ajuste. Esto evita convertir el orden de medias en una
+afirmación de superioridad general.
 
-En las 500 configuraciones LHS del diseño `strip`, los PRCC de mayor magnitud
-fueron `female_proportion` (-0.796), `grooming_fraction` (-0.718),
-`pollen_deposition_fraction` (+0.656) y `prob_move_base` (+0.560). Los
+En las 500 configuraciones LHS del diseño `strip`, cada una promediada sobre
+tres réplicas, los PRCC de mayor magnitud fueron `female_proportion` (-0.799),
+`grooming_fraction` (-0.727), `pollen_deposition_fraction` (+0.657) y
+`prob_move_base` (+0.586). Los
 intervalos, p-valores ajustados y parámetros restantes están en
 `data/prcc_results.csv`. Los diagramas de dispersión muestran saturación en
 algunas relaciones, por lo que estos coeficientes deben interpretarse como
 resúmenes monotónicos condicionales, no como efectos causales universales.
+Las submuestras repetidas conservaron el signo y el orden de estos cuatro
+parámetros; la dispersión se estrechó al aumentar el tamaño.
 
 Las 396 corridas del experimento bidimensional muestran rendimientos medios
 crecientes al pasar de 5 a aproximadamente 30--40 abejas, seguidos de una zona
@@ -276,7 +362,11 @@ las tres réplicas por celda, está en `data/interaction_bees_female_ratio.csv`.
 El modelo representa una especie de abeja, dos sexos florales, fenología
 simplificada y polen relativo. No incorpora clima dinámico, pesticidas,
 enfermedades, aprendizaje, geolocalización ni rendimiento económico. La
-validación implementada es de lógica y reproducibilidad, no una validación
-empírica del kiwi. PRCC supone relaciones aproximadamente monotónicas y no
+validación ejecutada es de lógica, conservación, reproducibilidad y estabilidad
+estadística, no una validación empírica del kiwi. El archivo
+`config/parameter_provenance.yaml` registra unidades, condición pedagógica y
+mediciones que faltan para calibrar. La interfaz de validación de campo está
+implementada, pero su tabla queda vacía deliberadamente hasta recibir datos
+independientes. PRCC supone relaciones aproximadamente monotónicas y no
 captura por sí solo interacciones complejas; el mapa abejas–proporción femenina
 y los diagramas de dispersión complementan su interpretación.

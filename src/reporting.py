@@ -7,8 +7,29 @@ import re
 from pathlib import Path
 
 import pandas as pd
+from scipy.stats import t as student_t
 
 LOGGER = logging.getLogger(__name__)
+
+LAYOUT_LABELS = {
+    "uniform": "uniforme",
+    "checkerboard": "tablero",
+    "strip": "franjas",
+    "cluster": "concentrado",
+}
+
+LAYOUT_SHORT_LABELS = {
+    "uniform": "Unif.",
+    "checkerboard": "Tab.",
+    "strip": "Fran.",
+    "cluster": "Conc.",
+}
+
+
+def _format_probability(value: float) -> str:
+    """Keep very small probabilities visible instead of rounding them to zero."""
+
+    return f"{value:.2e}" if value < 0.0001 else f"{value:.4f}"
 
 TABLE_SPECS = (
     ("base_scenarios.csv", "Resultados de los escenarios base ejecutados", "tab:base-results"),
@@ -27,6 +48,7 @@ MACRO_NAMES = (
     "TablaResultadosBase",
     "TablaPRCC",
     "TablaComparacionDisenos",
+    "TablaComparacionesPareadas",
     "TablaVerificacion",
     "TablaLimitaciones",
 )
@@ -117,20 +139,24 @@ def _base_results_macro(frame: pd.DataFrame) -> str:
         raise ValueError(f"base_scenarios.csv carece de columnas: {missing}")
     grouped = frame.groupby("layout", sort=False).agg(
         success=(columns["success"], "mean"),
+        success_std=(columns["success"], "std"),
+        n=(columns["success"], "count"),
         pollen=(columns["pollen"], "mean"),
         visits=(columns["visits"], "mean"),
     )
-    rows = [
-        [layout, row.success, row.pollen, row.visits]
-        for layout, row in grouped.iterrows()
-    ]
+    rows = []
+    for layout, row in grouped.iterrows():
+        critical = student_t.ppf(0.975, row.n - 1) if row.n > 1 else 0.0
+        half_width = critical * row.success_std / row.n**0.5 if row.n > 1 else 0.0
+        interval = f"[{row.success - half_width:.2f}, {row.success + half_width:.2f}]"
+        rows.append([LAYOUT_LABELS.get(layout, layout), int(row.n), row.success, interval, row.pollen, row.visits])
     return _longtable_macro(
         "TablaResultadosBase",
         "Resultados observados de los escenarios base ejecutados.",
         "tab:resultados-base",
-        ["Diseño", "Éxito (%)", "Polen medio", "Visitas totales"],
+        ["Diseño", "n", "Éxito (%)", "IC 95%", "Polen medio", "Visitas medias"],
         rows,
-        [0.20, 0.20, 0.22, 0.22],
+        [0.12, 0.055, 0.12, 0.18, 0.15, 0.16],
     )
 
 
@@ -138,7 +164,7 @@ def _comparison_macro(frame: pd.DataFrame) -> str:
     response = "pollination_success_percentage"
     grouped = frame.groupby("layout", sort=False)[response].agg(["mean", "std", "count"])
     rows = [
-        [layout, row["count"], row["mean"], row["std"] if row["count"] > 1 else "--"]
+        [LAYOUT_LABELS.get(layout, layout), int(row["count"]), row["mean"], row["std"] if row["count"] > 1 else "--"]
         for layout, row in grouped.iterrows()
     ]
     return _longtable_macro(
@@ -148,6 +174,32 @@ def _comparison_macro(frame: pd.DataFrame) -> str:
         ["Diseño", "n", "Media (%)", "DE (%)"],
         rows,
         [0.24, 0.12, 0.22, 0.22],
+    )
+
+
+def _paired_layout_macro(frame: pd.DataFrame) -> str:
+    required = {
+        "layout_a", "layout_b", "n_blocks", "mean_difference_percentage_points",
+        "ci_lower", "ci_upper", "cohens_dz", "p_value_adjusted",
+    }
+    if missing := required - set(frame):
+        raise ValueError(f"layout_pairwise_comparisons.csv carece de columnas: {sorted(missing)}")
+    rows = []
+    for row in frame.itertuples(index=False):
+        interval = f"[{row.ci_lower:.2f}, {row.ci_upper:.2f}]"
+        rows.append([
+            f"{LAYOUT_SHORT_LABELS.get(row.layout_a, row.layout_a)}--{LAYOUT_SHORT_LABELS.get(row.layout_b, row.layout_b)}",
+            int(row.n_blocks), f"{row.mean_difference_percentage_points:.3f}",
+            interval, f"{row.cohens_dz:.3f}",
+            _format_probability(row.p_value_adjusted),
+        ])
+    return _longtable_macro(
+        "TablaComparacionesPareadas",
+        "Contrastes pareados entre diseños mediante bloques de semillas comunes.",
+        "tab:layout-paired",
+        ["Contraste", "n", "Diferencia", "IC 95%", "d_z", "p ajustado"],
+        rows,
+        [0.16, 0.05, 0.12, 0.18, 0.10, 0.14],
     )
 
 
@@ -161,7 +213,10 @@ def _prcc_macro(frame: pd.DataFrame) -> str:
         if "layout" in frame:
             parameter = f"{getattr(row, 'layout')}: {parameter}"
         interval = f"[{getattr(row, 'ci_lower'):.3f}, {getattr(row, 'ci_upper'):.3f}]"
-        rows.append([parameter, getattr(row, "prcc"), interval, getattr(row, "p_value_adjusted")])
+        rows.append([
+            parameter, getattr(row, "prcc"), interval,
+            _format_probability(getattr(row, "p_value_adjusted")),
+        ])
     return _longtable_macro(
         "TablaPRCC",
         "Resultados PRCC calculados sobre las medias entre réplicas.",
@@ -227,6 +282,14 @@ def generate_results_tables(
         prcc = pd.read_csv(prcc_path)
         if not prcc.empty:
             content = _replace_macro(content, "TablaPRCC", _prcc_macro(prcc))
+            changed = True
+    paired_path = source / "layout_pairwise_comparisons.csv"
+    if paired_path.is_file():
+        paired = pd.read_csv(paired_path)
+        if not paired.empty:
+            content = _replace_macro(
+                content, "TablaComparacionesPareadas", _paired_layout_macro(paired)
+            )
             changed = True
     missing_macros = [name for name in MACRO_NAMES if f"\\newcommand{{\\{name}}}" not in content]
     for name in missing_macros:

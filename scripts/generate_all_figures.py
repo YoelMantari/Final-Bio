@@ -23,6 +23,7 @@ from src.visualization import (  # noqa: E402
     plot_layout_comparison,
     plot_parameter_scatter_grid,
     plot_prcc_forest,
+    plot_prcc_stability,
     plot_replicate_variation,
 )
 
@@ -72,6 +73,18 @@ def generate_all_figures(
     else:
         LOGGER.info("PRCC omitido: no existe %s", prcc_path)
 
+    stability_path = data_path / "prcc_stability.csv"
+    if stability_path.is_file():
+        frame = pd.read_csv(stability_path)
+        if not frame.empty:
+            target = plot_prcc_stability(frame, figure_path / "prcc_stability.png")
+            generated.append(target)
+            _copy(
+                target,
+                figure_path / "paper_fig06_prcc_stability.png",
+                report_path / "paper_fig06_prcc_stability.png",
+            )
+
     aggregated_path = data_path / "aggregated_results.csv"
     if aggregated_path.is_file():
         frame = pd.read_csv(aggregated_path)
@@ -110,9 +123,8 @@ def generate_all_figures(
             _copy(target, figure_path / "paper_fig05_replicates.png", report_path / "paper_fig05_replicates.png")
             replicate_figure_created = True
 
-    # El modo de evaluación LHS usa una réplica. En ese caso, el experimento
-    # factorial (tres réplicas por combinación) aporta datos reales para la
-    # figura de variación, sin fabricar una corrida adicional.
+    # If an older one-replicate LHS file is present, the factorial experiment
+    # still provides real repeated data for this diagnostic.
     if not replicate_figure_created and interaction_path.is_file():
         frame = pd.read_csv(interaction_path)
         if layout and "layout" in frame:

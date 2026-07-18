@@ -52,6 +52,10 @@ def test_no_female_no_male_and_no_bee_cases_are_finite() -> None:
         assert all(np.isfinite(value) for value in numeric)
         assert abs(result["pollen_balance_error"]) < 1e-8
 
+    no_female = PollinationModel(compact_config(female_proportion=0.0)).run()
+    assert no_female["pollination_success_percentage"] == 0.0
+    assert no_female["pollination_success_defined"] is False
+
 
 def test_no_bees_means_no_visits_or_deposition() -> None:
     result = PollinationModel(compact_config(n_bees=0)).run()
