@@ -17,6 +17,7 @@ Uso: ./run_ubuntu.sh [modo] [diseño]
 Modos:
   setup        Instala o actualiza las dependencias.
   single       Ejecuta una simulación base. Es el modo predeterminado.
+  gui          Abre la interfaz con parámetros y simulación en tiempo real.
   live         Abre una simulación animada en tiempo real.
   test         Ejecuta las pruebas automatizadas.
   base         Compara los cuatro diseños con semillas pareadas.
@@ -27,6 +28,7 @@ Modos:
 
 Ejemplos:
   ./run_ubuntu.sh
+  ./run_ubuntu.sh gui
   ./run_ubuntu.sh single checkerboard
   ./run_ubuntu.sh live strip
   ./run_ubuntu.sh test
@@ -96,6 +98,11 @@ run_live() {
     fi
 }
 
+run_gui() {
+    echo "[INFO] Abriendo la interfaz gráfica de simulación..."
+    "$VENV_PY" scripts/simulation_interface.py
+}
+
 run_tests() {
     echo "[INFO] Ejecutando pruebas automatizadas..."
     "$VENV_PY" -m pytest -q
@@ -134,6 +141,9 @@ case "$MODE" in
         ;;
     single)
         run_single
+        ;;
+    gui)
+        run_gui
         ;;
     live)
         run_live

@@ -98,6 +98,7 @@ En Windows, desde `cmd` o PowerShell:
 
 ```bat
 run_windows.bat
+run_windows.bat gui
 run_windows.bat live strip
 run_windows.bat single checkerboard
 run_windows.bat test
@@ -109,6 +110,7 @@ En Ubuntu:
 ```bash
 chmod +x run_ubuntu.sh
 ./run_ubuntu.sh
+./run_ubuntu.sh gui
 ./run_ubuntu.sh live strip
 ./run_ubuntu.sh single checkerboard
 ./run_ubuntu.sh test
@@ -116,7 +118,7 @@ chmod +x run_ubuntu.sh
 ```
 
 Sin argumentos se ejecuta una simulación base. Los modos disponibles son
-`setup`, `single`, `live`, `test`, `base`, `sensitivity`, `figures`, `all` y `help`.
+`setup`, `single`, `gui`, `live`, `test`, `base`, `sensitivity`, `figures`, `all` y `help`.
 El modo `all` reproduce las pruebas, la comparación espacial, el análisis LHS
 y PRCC, y finalmente las figuras; puede tardar varios minutos.
 
@@ -129,6 +131,26 @@ python scripts/show_live_simulation.py --layout strip
 La ventana actualiza la posición de las abejas, el estado de las flores, el
 porcentaje de polinización y las visitas acumuladas. Use `--interval` para la
 velocidad visual y `--steps-per-frame` para los ticks ejecutados por cuadro.
+
+### Interfaz gráfica con parámetros
+
+La interfaz completa coloca los controles en el panel izquierdo y la
+simulación con su curva temporal en el panel derecho:
+
+```powershell
+.\run_windows.bat gui
+```
+
+En Ubuntu con entorno de escritorio:
+
+```bash
+./run_ubuntu.sh gui
+```
+
+Permite modificar diseño espacial, cantidad de flores, proporción femenina,
+abejas, ticks, semilla y las fracciones de retirada, depósito, acicalamiento y
+movimiento antes de iniciar o reiniciar la ejecución. En Ubuntu puede ser
+necesario instalar Tk con `sudo apt install python3-tk`.
 
 ### Secuencia representativa de la animación
 

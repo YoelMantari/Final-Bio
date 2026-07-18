@@ -19,6 +19,7 @@ if errorlevel 1 goto :failed
 
 if /I "%MODE%"=="setup" goto :setup
 if /I "%MODE%"=="single" goto :single
+if /I "%MODE%"=="gui" goto :gui
 if /I "%MODE%"=="live" goto :live
 if /I "%MODE%"=="test" goto :test
 if /I "%MODE%"=="base" goto :base
@@ -97,6 +98,12 @@ if "%~2"=="" (
 if errorlevel 1 goto :failed
 goto :success
 
+:gui
+echo [INFO] Abriendo la interfaz gráfica de simulación...
+"%VENV_PY%" scripts\simulation_interface.py
+if errorlevel 1 goto :failed
+goto :success
+
 :test
 echo [INFO] Ejecutando pruebas automatizadas...
 "%VENV_PY%" -m pytest -q
@@ -159,21 +166,23 @@ call :print_help
 exit /b 2
 
 :print_help
-echo Uso: run_windows.bat [modo] [diseño]
+echo Uso: run_windows.bat [modo] [diseno]
 echo.
 echo Modos:
 echo   setup        Instala o actualiza las dependencias.
-echo   single       Ejecuta una simulación base. Es el modo predeterminado.
-echo   live         Abre una simulación animada en tiempo real.
+echo   single       Ejecuta una simulacion base. Es el modo predeterminado.
+echo   gui          Abre la interfaz con parametros y simulacion en tiempo real.
+echo   live         Abre una simulacion animada en tiempo real.
 echo   test         Ejecuta las pruebas automatizadas.
-echo   base         Compara los cuatro diseños con semillas pareadas.
-echo   sensitivity  Ejecuta LHS, PRCC y el diagnóstico de estabilidad.
+echo   base         Compara los cuatro disenos con semillas pareadas.
+echo   sensitivity  Ejecuta LHS, PRCC y el diagnostico de estabilidad.
 echo   figures      Regenera figuras y tablas desde los CSV.
 echo   all          Ejecuta pruebas, base, sensibilidad y figuras.
 echo   help         Muestra esta ayuda.
 echo.
 echo Ejemplos:
 echo   run_windows.bat
+echo   run_windows.bat gui
 echo   run_windows.bat single checkerboard
 echo   run_windows.bat live strip
 echo   run_windows.bat test
